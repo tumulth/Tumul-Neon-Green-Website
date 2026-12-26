@@ -1,204 +1,156 @@
-'use client';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import React, { forwardRef, useMemo, useRef, useEffect } from 'react';
-import { motion } from 'motion/react';
-import './VariableProximity.css';
+// Letters near the mouse get heavier. The old version measured the whole page once per letter on
+// every mouse move, which was the main cause of the lag. This one measures each letter once, breaks
+// the text into fixed lines so nothing re-wraps, and changes only the letters that need it, once per frame.
 
-function useAnimationFrame(callback: () => void) {
-  useEffect(() => {
-    let frameId: number;
-    const loop = () => {
-      callback();
-      frameId = requestAnimationFrame(loop);
-    };
-    frameId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frameId);
-  }, [callback]);
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+interface Part {
+  text: string;
+  from: number;
+  to: number;
 }
 
-function useMousePositionRef(containerRef?: React.RefObject<HTMLElement | null>) {
-  const positionRef = useRef({ x: 0, y: 0 });
+export const VariableProximity: React.FC<{ parts: Part[]; radius?: number; className?: string }> = ({ parts, radius = 130, className = '' }) => {
+  const box = useRef<HTMLSpanElement>(null);
+  const words = useMemo(() => parts.flatMap((part) => part.text.split(' ').map((text) => ({ text, from: part.from, to: part.to }))), [parts]);
+  /** Index of the first word on each line, once the browser has laid the text out. */
+  const [breaks, setBreaks] = useState<number[] | null>(null);
 
-  useEffect(() => {
-    const updatePosition = (x: number, y: number) => {
-      if (containerRef?.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        positionRef.current = { x: x - rect.left, y: y - rect.top };
-      } else {
-        positionRef.current = { x, y };
+  // Find where the lines fall, again whenever the width or the font changes.
+  useBrowserLayoutEffect(() => {
+    if (breaks) return;
+    const starts: number[] = [];
+    let top = -Infinity;
+    box.current!.querySelectorAll<HTMLElement>('[data-w]').forEach((el, i) => {
+      if (el.offsetTop > top + 4) {
+        starts.push(i);
+        top = el.offsetTop;
       }
-    };
-
-    const handleMouseMove = (ev: MouseEvent) => updatePosition(ev.clientX, ev.clientY);
-    const handleTouchMove = (ev: TouchEvent) => {
-      const touch = ev.touches[0];
-      if (touch) {
-        updatePosition(touch.clientX, touch.clientY);
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('touchmove', handleTouchMove);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('touchmove', handleTouchMove);
-    };
-  }, [containerRef]);
-
-  return positionRef;
-}
-
-export interface VariableProximityProps extends React.HTMLAttributes<HTMLSpanElement> {
-  label: string;
-  fromFontVariationSettings?: string;
-  toFontVariationSettings?: string;
-  containerRef?: React.RefObject<HTMLElement | null>;
-  radius?: number;
-  falloff?: 'linear' | 'exponential' | 'gaussian';
-  className?: string;
-  onClick?: React.MouseEventHandler<HTMLSpanElement>;
-  style?: React.CSSProperties;
-}
-
-export const VariableProximity = forwardRef<HTMLSpanElement, VariableProximityProps>((props, ref) => {
-  const {
-    label,
-    fromFontVariationSettings = "'wght' 400, 'opsz' 9",
-    toFontVariationSettings = "'wght' 800, 'opsz' 40",
-    containerRef,
-    radius = 50,
-    falloff = 'linear',
-    className = '',
-    onClick,
-    style,
-    ...restProps
-  } = props;
-
-  const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const interpolatedSettingsRef = useRef<string[]>([]);
-  const mousePositionRef = useMousePositionRef(containerRef);
-  const lastPositionRef = useRef<{ x: number | null; y: number | null }>({ x: null, y: null });
-
-  const parsedSettings = useMemo(() => {
-    const parseSettings = (settingsStr: string) =>
-      new Map(
-        settingsStr
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .map((s) => {
-            const parts = s.split(/\s+/);
-            const name = parts[0];
-            const value = parts[1];
-            return [name.replace(/['"]/g, ''), parseFloat(value)] as [string, number];
-          })
-      );
-
-    const fromSettings = parseSettings(fromFontVariationSettings);
-    const toSettings = parseSettings(toFontVariationSettings);
-
-    return Array.from(fromSettings.entries()).map(([axis, fromValue]) => ({
-      axis,
-      fromValue,
-      toValue: toSettings.get(axis) ?? fromValue,
-    }));
-  }, [fromFontVariationSettings, toFontVariationSettings]);
-
-  const calculateDistance = (x1: number, y1: number, x2: number, y2: number) =>
-    Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-
-  const calculateFalloff = (distance: number) => {
-    const norm = Math.min(Math.max(1 - distance / radius, 0), 1);
-    switch (falloff) {
-      case 'exponential':
-        return norm ** 2;
-      case 'gaussian':
-        return Math.exp(-((distance / (radius / 2)) ** 2) / 2);
-      case 'linear':
-      default:
-        return norm;
-    }
-  };
-
-  useAnimationFrame(() => {
-    if (!containerRef?.current) return;
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const { x, y } = mousePositionRef.current;
-    if (lastPositionRef.current.x === x && lastPositionRef.current.y === y) {
-      return;
-    }
-    lastPositionRef.current = { x, y };
-
-    letterRefs.current.forEach((letterRef, index) => {
-      if (!letterRef) return;
-
-      const rect = letterRef.getBoundingClientRect();
-      const letterCenterX = rect.left + rect.width / 2 - containerRect.left;
-      const letterCenterY = rect.top + rect.height / 2 - containerRect.top;
-
-      const distance = calculateDistance(
-        mousePositionRef.current.x,
-        mousePositionRef.current.y,
-        letterCenterX,
-        letterCenterY
-      );
-
-      if (distance >= radius) {
-        letterRef.style.fontVariationSettings = fromFontVariationSettings;
-        return;
-      }
-
-      const falloffValue = calculateFalloff(distance);
-      const newSettings = parsedSettings
-        .map(({ axis, fromValue, toValue }) => {
-          const interpolatedValue = fromValue + (toValue - fromValue) * falloffValue;
-          return `'${axis}' ${interpolatedValue}`;
-        })
-        .join(', ');
-
-      interpolatedSettingsRef.current[index] = newSettings;
-      letterRef.style.fontVariationSettings = newSettings;
     });
-  });
+    setBreaks(starts);
+  }, [breaks]);
 
-  const words = label.split(' ');
-  let letterIndex = 0;
+  useEffect(() => {
+    let width = window.innerWidth;
+    const reset = () => setBreaks(null);
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      reset();
+    };
+    window.addEventListener('resize', onResize);
+    document.fonts?.ready.then(reset);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
-  return (
-    <span
-      ref={ref}
-      className={`${className} variable-proximity`}
-      onClick={onClick}
-      style={{ display: 'inline', ...style }}
-      {...restProps}
-    >
-      {words.map((word, wordIndex) => (
-        <span key={wordIndex} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
-          {word.split('').map((letter) => {
-            const currentLetterIndex = letterIndex++;
-            return (
-              <motion.span
-                key={currentLetterIndex}
-                ref={(el) => {
-                  letterRefs.current[currentLetterIndex] = el;
-                }}
-                style={{
-                  display: 'inline-block',
-                  fontVariationSettings: interpolatedSettingsRef.current[currentLetterIndex] || fromFontVariationSettings,
-                }}
-                aria-hidden="true"
-              >
-                {letter}
-              </motion.span>
-            );
-          })}
-          {wordIndex < words.length - 1 && <span style={{ display: 'inline-block' }}>&nbsp;</span>}
+  useEffect(() => {
+    const root = box.current!;
+    const canHover = window.matchMedia('(hover: hover)').matches;
+    if (!canHover || !breaks) return;
+
+    const letters = Array.from(root.querySelectorAll<HTMLElement>('[data-l]'), (el) => ({
+      el,
+      from: Number(el.dataset.from),
+      to: Number(el.dataset.to),
+      x: 0,
+      y: 0,
+      now: Number(el.dataset.from),
+    }));
+    let measured = false;
+    let mouse = { x: 0, y: 0 };
+    let inside = false;
+    let frame = 0;
+
+    // Letter positions relative to the box, read in one go before anything is changed.
+    const measure = () => {
+      const b = root.getBoundingClientRect();
+      for (const l of letters) {
+        const r = l.el.getBoundingClientRect();
+        l.x = r.left - b.left + r.width / 2;
+        l.y = r.top - b.top + r.height / 2;
+      }
+      measured = true;
+    };
+
+    const paint = () => {
+      frame = 0;
+      const b = root.getBoundingClientRect();
+      const mx = mouse.x - b.left;
+      const my = mouse.y - b.top;
+      let moving = false;
+      for (const l of letters) {
+        const d = inside ? Math.hypot(mx - l.x, my - l.y) : Infinity;
+        const near = d < radius * 1.6 ? Math.exp(-((d / (radius / 2)) ** 2) / 2) : 0;
+        const goal = l.from + (l.to - l.from) * near;
+        let next = l.now + (goal - l.now) * 0.3;
+        if (Math.abs(goal - next) < 12) next = goal;
+        else moving = true;
+        const step = Math.round(next / 10) * 10;
+        if (step !== Math.round(l.now / 10) * 10) l.el.style.fontVariationSettings = `'wght' ${step}`;
+        l.now = next;
+      }
+      if (moving) frame = requestAnimationFrame(paint);
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const enter = () => {
+      if (!measured) measure();
+      inside = true;
+    };
+    const move = (e: PointerEvent) => {
+      if (!inside) enter();
+      mouse = { x: e.clientX, y: e.clientY };
+      queue();
+    };
+    const leave = () => {
+      inside = false;
+      queue();
+    };
+    const area = root.parentElement!;
+    area.addEventListener('pointermove', move, { passive: true });
+    area.addEventListener('pointerleave', leave);
+    return () => {
+      cancelAnimationFrame(frame);
+      area.removeEventListener('pointermove', move);
+      area.removeEventListener('pointerleave', leave);
+      for (const l of letters) l.el.style.fontVariationSettings = '';
+    };
+  }, [breaks, radius]);
+
+  const word = (w: (typeof words)[number], i: number) => (
+    <span key={i} data-w="" className="inline-block whitespace-nowrap" style={{ fontVariationSettings: `'wght' ${w.from}` }}>
+      {Array.from(w.text, (c, j) => (
+        <span key={j} data-l="" data-from={w.from} data-to={w.to}>
+          {c}
         </span>
       ))}
-      <span className="sr-only">{label}</span>
     </span>
   );
-});
 
-VariableProximity.displayName = 'VariableProximity';
-export default VariableProximity;
+  return (
+    <>
+      <span className="sr-only">{parts.map((p) => p.text).join(' ')}</span>
+      <span
+        ref={box}
+        aria-hidden="true"
+        className={`block ${className}`}
+        style={{ fontFamily: "'Roboto Flex', var(--font-sans)", contain: breaks ? 'layout style' : undefined }}
+      >
+        {breaks
+          ? breaks.map((start, n) => (
+              <span key={start} className="flex justify-center gap-x-[0.25em]">
+                {words.slice(start, breaks[n + 1]).map((w, i) => word(w, start + i))}
+              </span>
+            ))
+          : words.map((w, i) => (
+              <React.Fragment key={i}>
+                {word(w, i)}{' '}
+              </React.Fragment>
+            ))}
+      </span>
+    </>
+  );
+};

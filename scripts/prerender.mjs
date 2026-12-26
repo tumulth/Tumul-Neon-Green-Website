@@ -27,6 +27,10 @@ for (const route of ROUTES) {
   console.log('prerendered', route);
 }
 
+// Any address that doesn't exist gets this page, with a real 404 status from Vercel.
+const missing = render('/404');
+writeFileSync(join(dist, '404.html'), template.replace(HEAD, missing.head).replace('<!--app-html-->', missing.html));
+
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(join(dist, 'sitemap.xml'), buildSitemap(today));
 writeFileSync(join(dist, 'llms.txt'), buildLlmsTxt());

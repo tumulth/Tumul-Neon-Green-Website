@@ -29,13 +29,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (theme === 'dark') {
       root.classList.add('dark');
       root.classList.remove('light');
-      document.body.style.backgroundColor = '#0C0C0B';
-      document.body.style.color = '#F5F4F0';
     } else {
       root.classList.remove('dark');
       root.classList.add('light');
-      document.body.style.backgroundColor = '#F5F4F0';
-      document.body.style.color = '#111111';
     }
     localStorage.setItem('tumul-theme', theme);
   }, [theme, ready]);

@@ -1,13 +1,15 @@
+import { imageUrl } from './components/Img';
 import { PROJECTS, getProject, Project } from './data/projects';
-import { SITE, SERVICES, FAQS, CLIENTS, EXPERIENCE } from './data/site';
-type Route = { name: 'home' } | { name: 'work' } | { name: 'project'; id: string };
+import { SITE, SERVICES, FAQS, CLIENTS, EXPERIENCE, EDUCATION, AWARD } from './data/site';
+
+type Route = { name: 'home' } | { name: 'work' } | { name: 'missing' } | { name: 'project'; id: string };
 
 export const parsePath = (path: string): Route => {
   const clean = path.replace(/\/+$/, '') || '/';
   if (clean === '/work') return { name: 'work' };
   const m = clean.match(/^\/work\/([a-z0-9-]+)$/);
   if (m) return { name: 'project', id: m[1] };
-  return { name: 'home' };
+  return { name: clean === '/' ? 'home' : 'missing' };
 };
 
 // One place decides what every URL tells search engines and AI assistants:
@@ -21,7 +23,8 @@ export interface Head {
   image: string;
   imageAlt: string;
   type: 'website' | 'article' | 'profile';
-  jsonLd: object;
+  jsonLd?: object;
+  noindex?: boolean;
 }
 
 const abs = (path: string) => SITE.url + path;
@@ -41,7 +44,7 @@ const person = {
   '@id': PERSON_ID,
   name: SITE.name,
   jobTitle: SITE.jobTitle,
-  description: FAQS[0].a,
+  description: SITE.about,
   url: abs('/'),
   image: abs(SITE.portrait),
   email: `mailto:${SITE.email}`,
@@ -53,12 +56,14 @@ const person = {
     'Logo design',
     'Brand guidelines',
     'Website design',
-    'UI/UX design',
     'Art direction',
     'Social media design',
     'Motion graphics',
     'Video editing',
+    'Print design',
   ],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'MIT World Peace University, Pune' },
+  award: AWARD,
   hasOccupation: {
     '@type': 'Occupation',
     name: 'Brand identity and website designer',
@@ -90,7 +95,7 @@ const business = {
     name: 'Design services',
     itemListElement: SERVICES.map((s) => ({
       '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: s.name, description: s.includes, areaServed: 'Pune, Mumbai, India' },
+      itemOffered: { '@type': 'Service', name: s.name, description: `${s.text} ${s.includes}.`, areaServed: 'Pune, Mumbai, India' },
     })),
   },
 };
@@ -108,24 +113,44 @@ const projectItem = (p: Project, i: number) => ({
   '@type': 'ListItem',
   position: i + 1,
   url: abs(`/work/${p.id}`),
-  name: `${p.title}: ${p.discipline}`,
+  name: p.title,
 });
 
 const creativeWork = (p: Project) => ({
   '@type': p.liveUrl ? ['CreativeWork', 'WebSite'] : 'CreativeWork',
   '@id': abs(`/work/${p.id}#work`),
   name: `${p.title}: ${p.discipline}`,
-  headline: p.heroTagline,
+  headline: p.intro,
   description: p.summary,
   url: abs(`/work/${p.id}`),
   image: abs(p.cover),
   dateCreated: p.year.slice(0, 4),
   creator: { '@id': PERSON_ID },
-  about: { '@type': 'Organization', name: p.client.replace(/\s*\(with .*\)$/, '') },
+  ...(p.concept ? {} : { about: p.client.split(/, | and (?=[A-Z])/).filter((n) => /^[A-Z]/.test(n)).map((name) => ({ '@type': 'Organization', name })) }),
   ...(p.place ? { locationCreated: { '@type': 'Place', name: p.place } } : {}),
   ...(p.liveUrl ? { sameAs: p.liveUrl } : {}),
-  keywords: [p.discipline, ...p.role].join(', '),
+  keywords: [p.discipline, ...p.did].join(', '),
 });
+
+// Tells Google about the videos on a page, so they can show up in video results.
+const isoLength = (l: string) => {
+  const [m, sec] = l.split(':').map(Number);
+  return `PT${m}M${sec}S`;
+};
+const videos = (p: Project) =>
+  p.chapters
+    .flatMap((c) => c.films ?? [])
+    .filter((f) => f.src && f.poster)
+    .map((f) => ({
+      '@type': 'VideoObject',
+      name: `${f.title}, ${p.title}`,
+      description: f.text,
+      contentUrl: abs(f.src!),
+      thumbnailUrl: abs(imageUrl(f.poster!, 960)),
+      uploadDate: '2026-12-26',
+      duration: isoLength(f.length),
+      creator: { '@id': PERSON_ID },
+    }));
 
 const breadcrumbs = (items: { name: string; path: string }[]) => ({
   '@type': 'BreadcrumbList',
@@ -162,6 +187,7 @@ export const buildHead = (path: string): Head => {
               inLanguage: 'en-IN',
             },
             creativeWork(p),
+            ...videos(p),
             breadcrumbs([
               { name: 'Home', path: '/' },
               { name: 'Work', path: '/work' },
@@ -175,8 +201,8 @@ export const buildHead = (path: string): Head => {
 
   if (route.name === 'work') {
     const url = abs('/work');
-    const title = 'Work — brand identities, websites and campaigns | Tumul Thakur, Pune';
-    const description = `${PROJECTS.length} projects by Tumul Thakur, brand and website designer in Pune: websites for Subculture and Mi Cocina, identities for Soma Cafe and Bimacme, guidelines for Sangreen Logistics.`;
+    const title = 'Work: websites, branding, video and print | Tumul Thakur';
+    const description = `${PROJECTS.length} projects by Tumul Thakur, a designer in Pune: websites for Subculture, Bimacme and Mi Cocina, a Krisala × Hiranandani campaign, brand books and video.`;
     return {
       title,
       description,
@@ -206,6 +232,17 @@ export const buildHead = (path: string): Head => {
       },
     };
   }
+
+  if (route.name !== 'home')
+    return {
+      title: 'Page not found | Tumul Thakur',
+      description: 'This page does not exist. See the work of Tumul Thakur, brand and website designer in Pune.',
+      canonical: abs('/'),
+      image: abs(SITE.ogImage),
+      imageAlt: 'Tumul Thakur, brand and website designer in Pune',
+      type: 'website',
+      noindex: true,
+    };
 
   const url = abs('/');
   return {
@@ -255,7 +292,7 @@ export const renderHeadTags = (h: Head) =>
   [
     `<title>${esc(h.title)}</title>`,
     `<meta name="description" content="${esc(h.description)}" />`,
-    `<link rel="canonical" href="${h.canonical}" />`,
+    h.noindex ? '<meta name="robots" content="noindex" />' : `<meta name="robots" content="index, follow, max-image-preview:large" />\n    <link rel="canonical" href="${h.canonical}" />`,
     `<meta property="og:site_name" content="${SITE.name}" />`,
     `<meta property="og:locale" content="en_IN" />`,
     `<meta property="og:type" content="${h.type}" />`,
@@ -268,7 +305,7 @@ export const renderHeadTags = (h: Head) =>
     `<meta name="twitter:title" content="${esc(h.title)}" />`,
     `<meta name="twitter:description" content="${esc(h.description)}" />`,
     `<meta name="twitter:image" content="${h.image}" />`,
-    `<script type="application/ld+json">${JSON.stringify(h.jsonLd).replace(/</g, '\\u003c')}</script>`,
+    ...(h.jsonLd ? [`<script type="application/ld+json">${JSON.stringify(h.jsonLd).replace(/</g, '\\u003c')}</script>`] : []),
   ].join('\n    ');
 
 export const ROUTES = ['/', '/work', ...PROJECTS.map((p) => `/work/${p.id}`)];
@@ -311,16 +348,16 @@ export const buildLlmsTxt = () =>
   [
     `# ${SITE.name}`,
     '',
-    `> ${FAQS[0].a}`,
+    `> ${SITE.about}`,
     '',
-    `Based in ${SITE.city}, ${SITE.region}, ${SITE.country}. Works with companies in Pune, Mumbai, across India and in the UK. Open to freelance projects and full-time roles.`,
+    `Based in ${SITE.city}, ${SITE.region}, ${SITE.country}. Works with companies in Pune, Mumbai, across India and in the UK. Takes on freelance projects.`,
     '',
     `Contact: ${SITE.email}`,
     ...SITE.socials.map((s) => `${s.label}: ${s.url}`),
     '',
     '## Services',
     '',
-    ...SERVICES.map((s) => `- ${s.name}: ${s.includes}`),
+    ...SERVICES.map((s) => `- ${s.name}: ${s.text} (${s.includes})`),
     '',
     '## Work',
     '',
@@ -330,7 +367,8 @@ export const buildLlmsTxt = () =>
     '',
     '## Experience',
     '',
-    ...EXPERIENCE.map((j) => `- ${j.role}, ${j.company} (${j.years})`),
+    ...[...EXPERIENCE, EDUCATION].map((j) => `- ${j.role}, ${j.company} (${j.years})`),
+    `- ${AWARD}`,
     '',
     '## Clients',
     '',

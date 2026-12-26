@@ -1,650 +1,1009 @@
+// Every project on the site. The home page, the work page, each project page and the
+// search-engine data are all built from this list, in this order.
+
+export type Kind = 'Websites' | 'Branding' | 'Social and video' | 'Print';
+
+/** A picture. `k` is a key from src/data/images.json (made by `npm run images`). */
+export interface Picture {
+  k: string;
+  alt: string;
+  caption?: string;
+}
+
+/** A video file served from public/video, or a film hosted on YouTube. */
+export interface Film {
+  src?: string;
+  youtube?: string;
+  poster?: string;
+  title: string;
+  text: string;
+  length: string;
+  /** Portrait videos get a narrower frame. */
+  portrait?: boolean;
+}
+
+export interface Chapter {
+  title: string;
+  text: string[];
+  /** wide: one under the other. pair / three: columns. phones: phone screens in a row. gallery: small, click to enlarge. */
+  layout?: 'wide' | 'pair' | 'three' | 'phones' | 'gallery';
+  pictures?: Picture[];
+  films?: Film[];
+  /** A short silent screen recording that plays while it is on screen. */
+  clip?: { src: string; poster: string; alt: string };
+  /** Short facts set as a list beside the text. */
+  points?: string[];
+}
+
 export interface Project {
   id: string;
-  number: string;
   title: string;
-  category: string;
-  categoryTag: string;
-  /** Short discipline label shown in indexes, e.g. "Website". */
+  kind: Kind;
+  /** One or two words: "Website", "Brand identity". */
   discipline: string;
-  /** Where the work lives, when it is a real place. */
+  client: string;
+  /** Made for myself, with no client behind it. */
+  concept?: boolean;
   place?: string;
-  /** Agency the work was done with, if any. */
   agency?: string;
   year: string;
-  client: string;
-  role: string[];
-  deliverables: string[];
-  heroTagline: string;
-  /** One sentence, used in indexes and as the page's meta description. */
+  did: string[];
+  /** One sentence under the title. */
+  intro: string;
+  /** Meta description and link previews, under about 155 characters. */
   summary: string;
-  /** The <title> of the project's own page. */
   seoTitle: string;
-  /** 4:3 cover image used in indexes and social previews. */
   cover: string;
   coverAlt: string;
+  hero: Picture;
+  /** Picture used on cards. Defaults to the hero. */
+  card?: Picture;
   liveUrl?: string;
-  challenge: string;
-  approach: string;
-  visualSystem: {
-    fontPairing: string;
-    primaryColors: { name: string; hex: string; role: string }[];
-    gridConcept: string;
-    designPhilosophy: string;
-  };
-  applications: {
-    title: string;
-    category: string;
-    description: string;
-  }[];
-  outcome: string;
-  featured: boolean;
-  accentColor: string;
+  brief: string[];
+  chapters: Chapter[];
+  colours?: { name: string; hex: string; use: string }[];
+  type?: string;
+  result: string;
 }
 
 export const PROJECTS: Project[] = [
   {
     id: 'subculture',
-    number: '01',
     title: 'Subculture',
-    category: 'WEBSITE DESIGN',
-    categoryTag: 'Café website, Aundh',
+    kind: 'Websites',
     discipline: 'Website',
+    client: 'Subculture, café and kitchen',
     place: 'Aundh, Pune',
     year: '2026',
-    client: 'Subculture, a creative coffee community',
-    role: ['Website design', 'UI/UX', 'Build', 'Art direction'],
-    deliverables: ['Responsive website', 'Full menu with prices', 'Bar and kitchen sections', 'Visit, hours and directions'],
-    heroTagline: 'A website for a café in Aundh that puts the whole menu, with prices, in the café’s own cobalt blue.',
+    did: ['Website design', 'Art direction', 'Build'],
+    intro: 'A website for a café in Aundh that puts the whole menu, prices included, in the café’s own cobalt blue.',
     summary:
-      'Website for Subculture, a café in Aundh, Pune: the full menu with prices, designed and built around the café’s cobalt blue.',
-    seoTitle: 'Subculture café website, Aundh, Pune — Tumul Thakur',
+      'Website for Subculture, a café in Aundh, Pune. The full menu with prices, the café’s five ideals and how to get there, designed and built by Tumul Thakur.',
+    seoTitle: 'Subculture café website, Aundh, Pune | Tumul Thakur',
     cover: '/covers/subculture.jpg',
-    coverAlt: 'Subculture café website home screen: a latte in a blue Subculture cup on a cobalt field',
+    coverAlt: 'Subculture café website home screen: a latte in a blue Subculture cup on a cobalt background',
+    hero: { k: 'subculture/desktop-01', alt: 'Subculture website home screen: a latte in a blue Subculture cup on a cobalt background' },
     liveUrl: 'https://subculture-website-03out.vercel.app/',
-    challenge:
-      'Subculture is a café and kitchen in Aundh that calls itself a creative coffee community. Most café websites are a logo, a few photos and an Instagram link, which leaves the questions people actually have unanswered: what’s on the menu, what it costs, when it’s open and how to get there.',
-    approach:
-      'I built the site around the café’s cobalt blue and its own product photography. The menu is the main content: every drink and dish with its price, split the way the café is, into the bar and the kitchen. A ticker shows what’s being poured, the café’s five ideals sit in a list you can open, and the address, hours and directions close every visit.',
-    visualSystem: {
-      fontPairing: 'Archivo for display, Geist Mono for labels, Inter for text',
-      primaryColors: [
-        { name: 'Cobalt', hex: '#33379D', role: 'The café’s blue: grounds and cups' },
-        { name: 'Night', hex: '#0C0C0E', role: 'Bar and kitchen menus' },
-        { name: 'Stone', hex: '#BAB3A9', role: 'The introduction' },
-        { name: 'Lilac white', hex: '#DCDCE8', role: 'Type on blue' },
-      ],
-      gridConcept: 'A menu board: item on the left, price on the right',
-      designPhilosophy: 'Answer the customer’s questions on the first scroll.',
-    },
-    applications: [
-      { title: 'The bar', category: 'Menu', description: 'Hot, iced, boba and bottled drinks, each with its price, grouped the way they are ordered.' },
-      { title: 'The kitchen', category: 'Menu', description: 'Burgers, sandwiches, small plates and desserts, from ₹200 to ₹480, listed in full.' },
-      { title: 'Ideals', category: 'Story', description: 'Five short ideals, from carefully sourced to every creative welcome, set as an open list.' },
-      { title: 'Visit', category: 'Practical', description: 'Raagdhari Apartments, Aundh. Open 8am to 11pm, with directions and Instagram.' },
+    brief: [
+      'Subculture is a café and kitchen in Aundh that calls itself a creative coffee community. Most café websites are a logo, a few photos and a link to Instagram.',
+      'That leaves out what people open the site to find: what’s on the menu, what it costs, when the place is open and how to get there. So I started with those four questions.',
     ],
-    outcome:
-      'The site is live. Every item on the menu, its price and the café’s hours are on the page as real text, so they can be found by search and read on a phone.',
-    featured: true,
-    accentColor: '#33379D',
+    chapters: [
+      {
+        title: 'One cup, one colour',
+        text: [
+          'The café already had a strong cobalt blue on its cups. I used it as the page itself, so the first thing you see is a coffee sitting on its own colour.',
+          'As you scroll the page moves from cobalt to stone to near-black, which marks where the introduction ends and the menu starts.',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'subculture/desktop-02', alt: 'Introduction to Subculture on a warm stone background' },
+          { k: 'subculture/desktop-03', alt: 'Photograph of the Subculture coffee bar, full screen' },
+        ],
+      },
+      {
+        title: 'The menu is the main page',
+        text: [
+          'Every drink and dish is on the page with its price, split the way the café is split: the bar and the kitchen. It is set like a menu board, with the item on the left and the price on the right.',
+          'It is all real text, not a PDF or a photo of a menu, so it reads properly on a phone and shows up in search.',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'subculture/desktop-07', alt: 'The bar menu on black, each drink with its price' },
+          { k: 'subculture/desktop-04', alt: 'A strip of drinks photographed one by one, moving across the page' },
+        ],
+      },
+      {
+        title: 'Five ideals you can open',
+        text: ['The café had written five short ideals. A wall of text would have buried them, so they sit as a list and each one opens when you want it.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'subculture/desktop-05', alt: 'The five Subculture ideals as a list' },
+          { k: 'subculture/desktop-06', alt: 'One of the ideals opened to show its text and picture' },
+        ],
+      },
+      {
+        title: 'On a phone',
+        text: ['Most people look up a café on the way there. The phone version keeps the same order and puts hours, address and directions one tap away.'],
+        layout: 'phones',
+        clip: { src: '/video/subculture-scroll.mp4', poster: 'subculture/scroll-poster', alt: 'Screen recording: scrolling through the Subculture website on a phone' },
+        pictures: [
+          { k: 'subculture/phone-01', alt: 'Subculture home screen on a phone' },
+          { k: 'subculture/phone-02', alt: 'Subculture menu on a phone' },
+          { k: 'subculture/phone-03', alt: 'Subculture visit and opening hours on a phone' },
+        ],
+      },
+    ],
+    colours: [
+      { name: 'Cobalt', hex: '#33379D', use: 'Opening screen and cups' },
+      { name: 'Night', hex: '#0C0C0E', use: 'Menus' },
+      { name: 'Stone', hex: '#BAB3A9', use: 'Introduction' },
+      { name: 'Lilac white', hex: '#DCDCE8', use: 'Type on blue' },
+    ],
+    type: 'Archivo for headings, Geist Mono for labels and prices, Inter for reading.',
+    result: 'The site is live, with the full menu, prices, opening hours and directions on one page.',
   },
   {
     id: 'bimacme-website',
-    number: '02',
-    title: 'Bimacme',
-    category: 'WEBSITE DESIGN',
-    categoryTag: 'Engineering website, Pune and London',
+    title: 'Bimacme website',
+    kind: 'Websites',
     discipline: 'Website',
-    place: 'Pune · London',
-    year: '2026',
     client: 'Bimacme Engineering Services',
-    role: ['Website design', 'UI/UX', 'Build', 'Art direction'],
-    deliverables: ['Responsive website', 'Fifteen service sections', 'Project stories', 'Technical journal'],
-    heroTagline: 'A website for a Pune engineering firm that sells MEP BIM coordination to contractors in the UK.',
+    place: 'Pune and London',
+    year: '2026',
+    did: ['Website design', 'Art direction', 'Build'],
+    intro: 'A website for a Pune engineering firm that sells MEP BIM coordination to contractors in the UK.',
     summary:
-      'Website for Bimacme, a Pune MEP BIM consultancy with offices in London and the USA: fifteen services, project stories and a technical journal.',
-    seoTitle: 'Bimacme engineering website, Pune and London — Tumul Thakur',
+      'Website for Bimacme, a Pune MEP BIM firm working with UK contractors: fifteen services, London project stories and a blog. Designed and built by Tumul Thakur.',
+    seoTitle: 'Bimacme engineering website design | Tumul Thakur, Pune',
     cover: '/covers/bimacme-website.jpg',
-    coverAlt: 'Bimacme website home screen: a city skyline under construction at dusk with the line “Original & creative in thinking”',
-    liveUrl: 'https://bimacme-website.vercel.app/',
-    challenge:
-      'Bimacme is a Pune company that does MEP BIM coordination and modelling, with offices in London and the USA. Its buyers are MEP directors and BIM managers at UK contractors. They want three answers quickly: which services, which projects, and whether this team can be trusted with their drawings.',
-    approach:
-      'I designed the site in the order those buyers read. Services come first, fifteen of them, split into core services and MEP trades. Then real projects in London and the UK, each a full-screen picture with the scope underneath. Then client logos, testimonials from UK engineers, and a journal of technical articles written for search. The navy and the split-A mark from the identity I made for Bimacme carry through.',
-    visualSystem: {
-      fontPairing: 'Switzer for text and display, Newsreader for figures and quotes',
-      primaryColors: [
-        { name: 'Navy', hex: '#081433', role: 'Headers, footer and project panels' },
-        { name: 'Datum blue', hex: '#3D7FE2', role: 'Links and the mark' },
-        { name: 'Mist', hex: '#E8F1F6', role: 'Service and journal grounds' },
-        { name: 'Paper', hex: '#F5F9FB', role: 'Page ground' },
-      ],
-      gridConcept: 'Full-screen project panels between calm text sections',
-      designPhilosophy: 'Show the buildings; let the engineering speak through them.',
-    },
-    applications: [
-      { title: 'Services', category: 'Structure', description: 'Fifteen services, from BIM coordination and staff augmentation to fire safety, shop drawings and data centres.' },
-      { title: 'Projects', category: 'Proof', description: 'Manor Road, The Portal, a UK aparthotel and Belgrave Village, each with location, scope and result.' },
-      { title: 'Journal', category: 'Search', description: 'Articles answering what UK mechanical contractors search for, from RIBA stages to shop drawings.' },
-      { title: 'Book a meeting', category: 'Conversion', description: 'A meeting link in the first screen, in the menu and at the end of every page.' },
+    coverAlt: 'Bimacme website home screen: MEP BIM coordination and modelling services for UK contractors',
+    hero: { k: 'bimacme-website/hero', alt: 'Bimacme website home screen: MEP BIM Coordination and Modelling Services for UK Contractors' },
+    liveUrl: 'https://bimacme.com',
+    brief: [
+      'Bimacme models the ducts, pipes and cables inside a building so they don’t clash when they get built. The team is in Pune. The people who hire them are MEP directors and BIM managers at contractors in the UK.',
+      'Those buyers want to know three things quickly: which services, on which buildings, and whether this team can be trusted with their drawings. The site answers them in that order.',
     ],
-    outcome:
-      'The site is live: fifteen services, four project stories and a growing journal, written and structured to be found by UK contractors searching for MEP BIM coordination.',
-    featured: true,
-    accentColor: '#3D7FE2',
+    chapters: [
+      {
+        title: 'Fifteen services you can scan',
+        text: [
+          'The service list was long and full of trade terms. I split it into core services and MEP trades, and gave each one a plain line that says what the contractor gets.',
+        ],
+        layout: 'wide',
+        pictures: [{ k: 'bimacme-website/services', alt: 'The services section of the Bimacme website' }],
+      },
+      {
+        title: 'Real buildings, full screen',
+        text: [
+          'A company that works on models is hard to photograph, so the finished buildings do the talking. Each project fills the screen, with its location and scope next to it.',
+          'Manor Road is a villa in London. The Portal is a 36-storey tower with 350 apartments. There is also an aparthotel, and Belgrave Village, 438 homes in Birmingham.',
+        ],
+        layout: 'three',
+        pictures: [
+          { k: 'bimacme-website/manor-road', alt: 'Manor Road, London, on the Bimacme website', caption: 'Manor Road, London' },
+          { k: 'bimacme-website/portal', alt: 'The Portal, London, on the Bimacme website', caption: 'The Portal, London' },
+          { k: 'bimacme-website/aparthotel', alt: 'UK aparthotel project on the Bimacme website', caption: 'Aparthotel, UK' },
+        ],
+      },
+      {
+        title: 'Reasons to trust the drawings',
+        text: [
+          'Client logos and quotes from UK engineers come straight after the projects. The blog answers what contractors type into Google, from RIBA stages to shop drawings.',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'bimacme-website/clients', alt: 'Client logos on the Bimacme website' },
+          { k: 'bimacme-website/why', alt: 'Why contractors work with Bimacme' },
+          { k: 'bimacme-website/blog', alt: 'The Bimacme blog' },
+          { k: 'bimacme-website/close', alt: 'Closing section with a button to book a meeting' },
+        ],
+      },
+      {
+        title: 'On a phone',
+        text: ['A site manager is more likely to open this on site than at a desk. The project panels turn into tall cards and the meeting button stays close.'],
+        layout: 'phones',
+        pictures: [
+          { k: 'bimacme-website/phone-hero', alt: 'Bimacme home screen on a phone' },
+          { k: 'bimacme-website/phone-services', alt: 'Bimacme services on a phone' },
+          { k: 'bimacme-website/phone-project', alt: 'A Bimacme project on a phone' },
+          { k: 'bimacme-website/phone-blog', alt: 'The Bimacme blog on a phone' },
+        ],
+      },
+    ],
+    colours: [
+      { name: 'Navy', hex: '#081433', use: 'Header, footer and project panels' },
+      { name: 'Datum blue', hex: '#3D7FE2', use: 'Links and the mark' },
+      { name: 'Mist', hex: '#E8F1F6', use: 'Section backgrounds' },
+      { name: 'Paper', hex: '#F5F9FB', use: 'Page background' },
+    ],
+    type: 'Switzer for headings and text, Newsreader for quotes and figures.',
+    result: 'The site is live at bimacme.com and carries the identity I designed for the company, from the split-A mark to the navy.',
   },
   {
     id: 'mi-cocina',
-    number: '03',
     title: 'Mi Cocina',
-    category: 'WEBSITE DESIGN',
-    categoryTag: 'Restaurant website, Baner',
+    kind: 'Websites',
     discipline: 'Website',
+    client: 'Mi Cocina, Mexican restaurant and bar',
     place: 'Baner, Pune',
     year: '2026',
-    client: 'Mi Cocina, Mexican restaurant and bar',
-    role: ['Website design', 'UI/UX', 'Build', 'Art direction'],
-    deliverables: ['Responsive website', 'Table booking', 'Menu by course', 'Events and kitchen takeovers'],
-    heroTagline: 'A website for a new Mexican restaurant in Baner that gets people to book a table.',
+    did: ['Website design', 'Art direction', 'Build'],
+    intro: 'A website for a Mexican restaurant in Baner that shows the food, helps you find the door and gets you to book a table.',
     summary:
-      'Website for Mi Cocina, a Mexican restaurant and bar in Baner, Pune: bookings, the menu and events in the restaurant’s green, red and marigold.',
-    seoTitle: 'Mi Cocina restaurant website, Baner, Pune — Tumul Thakur',
+      'Website for Mi Cocina, a Mexican restaurant and bar in Baner, Pune: table booking, a menu by course, events and an illustrated map. By Tumul Thakur.',
+    seoTitle: 'Mi Cocina restaurant website, Baner, Pune | Tumul Thakur',
     cover: '/covers/mi-cocina.jpg',
-    coverAlt: 'Mi Cocina website home screen: “Your neighbourhood Mexican kitchen in Pune” beside an illustrated taco',
-    liveUrl: 'https://micocina-website.vercel.app/',
-    challenge:
-      'Mi Cocina is a new Mexican restaurant and bar in Baner. A new restaurant’s website has three jobs: tell people it exists, show them the food, and get them to book. It also had a kitchen takeover with two Michelin-honoured chefs to announce.',
-    approach:
-      'I gave the site the restaurant’s own colours: deep green, chilli red and marigold, with papel picado bunting across the top and illustrated tacos, chillies and avocados. “Book a table” is in the first screen and again at the end. The menu is grouped the way people order, from chips and dips to drinks, and a short “Hello!” section says what to expect: food is cooked to order in 20 to 25 minutes, and the kitchen lists its allergens.',
-    visualSystem: {
-      fontPairing: 'Lilita One for display, Quicksand for text',
-      primaryColors: [
-        { name: 'Cocina green', hex: '#114920', role: 'Page ground' },
-        { name: 'Chilli red', hex: '#B93423', role: 'Hero and feature panels' },
-        { name: 'Marigold', hex: '#FEB640', role: 'Headlines and buttons' },
-        { name: 'Masa cream', hex: '#F6EAD3', role: 'Text' },
-      ],
-      gridConcept: 'Bold panels of colour, one idea each',
-      designPhilosophy: 'Loud, warm and easy to book.',
-    },
-    applications: [
-      { title: 'Book a table', category: 'Conversion', description: 'The booking button sits in the first screen, the menu section and the footer.' },
-      { title: 'The menu', category: 'Menu', description: 'Seven courses, from chips and dips to drinks, each a large link to the full menu.' },
-      { title: 'Events', category: 'News', description: 'The “Taste of Mexico” kitchen takeover with two Michelin-honoured chefs, and what’s next.' },
-      { title: 'Hello!', category: 'Practical', description: 'Cooked to order in 20–25 minutes, veg and non-veg markers, and the allergens the kitchen handles.' },
+    coverAlt: 'Mi Cocina website home screen: Your neighbourhood Mexican kitchen in Pune',
+    hero: { k: 'mi-cocina/hero', alt: 'Mi Cocina website home screen: Your neighbourhood Mexican kitchen in Pune, with food photography and papel picado bunting' },
+    liveUrl: 'https://micocina.in',
+    brief: [
+      'Mi Cocina is a Mexican restaurant and bar off Pancard Club Road in Baner. A restaurant website has three jobs: show the food, say where it is, and take a booking.',
+      'It also had to have some noise in it. The brand is green, red and marigold, and a plain white template would have felt like a different place.',
     ],
-    outcome:
-      'The site is live, with bookings, the menu, events and the restaurant’s Instagram in one place, in colours you would recognise from the dining room.',
-    featured: true,
-    accentColor: '#B93423',
-  },
-  {
-    id: 'soma-cafe',
-    number: '04',
-    title: 'Soma Cafe',
-    category: 'BRAND IDENTITY / HOSPITALITY',
-    categoryTag: 'Café brand identity',
-    discipline: 'Brand identity',
-    year: '2025',
-    client: 'Soma Cafe',
-    role: ['Brand identity', 'Logo and monogram', 'Signage', 'Stationery and packaging', 'Tableware'],
-    deliverables: [
-      'Wordmark and S monogram',
-      'Shopfront signage in brass',
-      'Logo construction drawings',
-      'Business cards and envelopes',
-      'Plates, cups and takeaway bags',
-      'Sidewalk A-frame and menus',
+    chapters: [
+      {
+        title: 'Food first',
+        text: [
+          'The page opens on the food with a “Book a table” button beside it, under a string of papel picado, the cut-paper bunting you see at Mexican parties. Headings are set in Thesead, which has the rough edge of hand-cut lettering.',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'mi-cocina/intro', alt: 'Introduction section of the Mi Cocina website' },
+          { k: 'mi-cocina/party', alt: 'Join the party section on the Mi Cocina website' },
+        ],
+      },
+      {
+        title: 'A menu in the order you eat it',
+        text: ['The menu is grouped by course: chips and dips, entrantes, ensaladas, tacos, mains, desserts, then bebidas. Each group is one big tap target.'],
+        layout: 'wide',
+        pictures: [{ k: 'mi-cocina/menu', alt: 'The Mi Cocina menu grouped by course' }],
+      },
+      {
+        title: 'A map you can follow',
+        text: [
+          'The restaurant sits off the main road. Instead of only dropping in a Google map, I made an illustrated one with three steps from the main road to the door.',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'mi-cocina/map', alt: 'Illustrated map with three steps to find Mi Cocina off Pancard Club Road' },
+          { k: 'mi-cocina/hello', alt: 'What guests say about Mi Cocina, taken from Google reviews' },
+        ],
+      },
+      {
+        title: 'On a phone',
+        text: ['Booking, menu and map are the three things people need when they are already hungry, so they come first on a small screen.'],
+        layout: 'phones',
+        pictures: [
+          { k: 'mi-cocina/phone-hero', alt: 'Mi Cocina home screen on a phone' },
+          { k: 'mi-cocina/phone-menu', alt: 'Mi Cocina menu on a phone' },
+          { k: 'mi-cocina/phone-map', alt: 'Mi Cocina map on a phone' },
+          { k: 'mi-cocina/phone-hello', alt: 'Mi Cocina guest reviews on a phone' },
+        ],
+      },
     ],
-    heroTagline: 'A café identity that starts at the shopfront and ends on the plate: a serif wordmark, an S monogram, brass letters and green glaze.',
-    summary:
-      'Brand identity for Soma Cafe: a serif wordmark and S monogram, brass shopfront letters, stationery, packaging and tableware.',
-    seoTitle: 'Soma Cafe brand identity — Tumul Thakur, brand designer in Pune',
-    cover: '/covers/soma-cafe.jpg',
-    coverAlt: 'Soma Cafe shopfront in forest green with brushed brass lettering',
-    challenge:
-      'A new café had to feel warm and personal without looking homemade. The identity had to work in brass on a shopfront, on a paper bag, on a business card and in the glaze of a plate: four very different materials.',
-    approach:
-      'I drew a high-contrast serif wordmark and an S monogram built from circles, so the same geometry scales from a facade to a coffee cup. Forest green (#234133) and antique cream (#FAF8F5) do most of the work, with brushed brass for signage and foil. I specified the shopfront lettering, 350gsm duplex business cards, lined envelopes, and plates with a green rim and a centred monogram.',
-    visualSystem: {
-      fontPairing: 'High-contrast serif with a neutral sans',
-      primaryColors: [
-        { name: 'Soma green', hex: '#234133', role: 'The main colour' },
-        { name: 'Antique cream', hex: '#FAF8F5', role: 'Paper and space' },
-        { name: 'Brushed brass', hex: '#C5A059', role: 'Signage and foil' },
-        { name: 'Charcoal', hex: '#1C1E1B', role: 'Text' },
-      ],
-      gridConcept: 'A monogram drawn from concentric circles',
-      designPhilosophy: 'Feel made by hand, built from geometry.',
-    },
-    applications: [
-      { title: 'Shopfront signage', category: 'Signage', description: 'A matte green facade with brushed brass letters and the name in Devanagari, सोमा.' },
-      { title: 'Stationery', category: 'Print', description: '350gsm duplex business cards and envelopes lined with a pattern.' },
-      { title: 'Tableware', category: 'Objects', description: 'White plates with a deep green rim and the S monogram in the centre.' },
+    colours: [
+      { name: 'Cocina green', hex: '#114921', use: 'Page background' },
+      { name: 'Chilli red', hex: '#B93423', use: 'Feature panels' },
+      { name: 'Marigold', hex: '#FEB640', use: 'Headings and buttons' },
+      { name: 'Masa cream', hex: '#F6EAD3', use: 'Text' },
     ],
-    outcome:
-      'A complete café identity, from construction drawings to signage, stationery, packaging and tableware, that holds together from the street to the table.',
-    featured: true,
-    accentColor: '#234133',
-  },
-  {
-    id: 'bimacme',
-    number: '05',
-    title: 'Bimacme',
-    category: 'BRAND IDENTITY',
-    categoryTag: 'Engineering brand identity',
-    discipline: 'Brand identity',
-    place: 'Pune · London',
-    year: '2025',
-    client: 'Bimacme Engineering Services',
-    role: ['Brand strategy', 'Visual identity', 'Brand applications', 'Social media', 'Video editing'],
-    deliverables: [
-      'Logo and visual identity',
-      'Brand guidelines and stationery',
-      'Presentation folders',
-      'ID cards, lanyards and site gear',
-      'Three video case studies',
-    ],
-    heroTagline:
-      'An identity for a Pune engineering firm that coordinates building services for UK contractors: a split-A mark, a navy palette, and stationery, ID cards and site gear.',
-    summary:
-      'Brand identity for Bimacme, a Pune MEP BIM consultancy: a split-A mark, navy palette, stationery, ID cards, site gear and video.',
-    seoTitle: 'Bimacme brand identity, Pune — Tumul Thakur',
-    cover: '/covers/bimacme.jpg',
-    coverAlt: 'Bimacme employee ID card on a blue lanyard',
-    challenge:
-      'Bimacme does MEP BIM coordination: it models ducts, pipes and cables in 3D so they don’t clash on site. Its competitors all use the same blue cubes and wireframe buildings. Bimacme needed to look precise and senior to UK engineers without looking cold.',
-    approach:
-      'I built a split-A mark from two interlocking facets, with the gap between them standing for the coordination work: services threaded through a building. Marine navy (#0C1D49) and a brighter datum blue (#3D7FE2) carry the brand, with Effra and Switzer for type. I applied it to stationery, presentation folders, ID cards and lanyards, helmets and vests, and edited three video case studies about their modelling and clash-detection work.',
-    visualSystem: {
-      fontPairing: 'Effra and Switzer',
-      primaryColors: [
-        { name: 'Marine navy', hex: '#0C1D49', role: 'The main colour' },
-        { name: 'Datum blue', hex: '#3D7FE2', role: 'Accent and screens' },
-        { name: 'Blue charcoal', hex: '#010F1C', role: 'Deep contrast' },
-        { name: 'Chrome white', hex: '#E8F1F6', role: 'Ground' },
-      ],
-      gridConcept: 'A coordinate grid behind the split-A mark',
-      designPhilosophy: 'Precise, but never cold.',
-    },
-    applications: [
-      { title: 'Stationery and folders', category: 'Print', description: 'Presentation folders, envelopes and letterheads with strict margins and quiet type.' },
-      { title: 'ID cards and lanyards', category: 'Team', description: 'CR80 ID cards and woven lanyards for teams in Pune and London.' },
-      { title: 'Video case studies', category: 'Motion', description: 'Three edited films on constructible modelling, clash detection and builder’s work.' },
-    ],
-    outcome:
-      'Bimacme now has one consistent look across print, site and screen, and the same identity runs through the website I later designed for them.',
-    featured: true,
-    accentColor: '#3D7FE2',
+    type: 'Thesead for headings, Nunito Sans for reading.',
+    result: 'The site is live at micocina.in. I also designed the restaurant’s 2027 wall calendar, which has its own page here.',
   },
   {
     id: 'krisala-hiranandani',
-    number: '06',
     title: 'Krisala × Hiranandani',
-    category: 'ART DIRECTION / MOTION / CAMPAIGN',
-    categoryTag: 'Township launch campaign',
-    discipline: 'Campaign and motion',
-    place: 'Hinjawadi, Pune',
+    kind: 'Social and video',
+    discipline: 'Launch campaign',
+    client: 'Krisala Developers and Hiranandani Communities',
+    place: 'North Hinjawadi, Pune',
     agency: 'Bandish Studios',
     year: '2025',
-    client: 'Krisala Developers × Hiranandani Communities (with Bandish Studios)',
-    role: ['Art direction', 'Motion graphics', 'Campaign design', 'Film graphics', 'Social media'],
-    deliverables: [
-      '“Ideas in White” campaign look',
-      'On-screen graphics for the 4K launch film',
-      'Eleven social posts and reels',
-      'Architectural line drawings',
-    ],
-    heroTagline:
-      '“Ideas in White”: on-screen graphics for the launch film and an eleven-post social campaign for a 105-acre township in North Hinjawadi.',
+    did: ['On-screen film graphics', 'Social media campaign', 'Motion graphics'],
+    intro: '“Ideas in White”: on-screen graphics for a township launch film, and the eleven-post social campaign around it.',
     summary:
-      'Launch campaign for a 105-acre Krisala × Hiranandani township in Hinjawadi, Pune: film graphics, line drawings and eleven social posts.',
-    seoTitle: 'Krisala × Hiranandani township campaign, Hinjawadi, Pune — Tumul Thakur',
+      'Launch campaign for the Krisala × Hiranandani township in North Hinjawadi, Pune: on-screen graphics for the film and eleven social posts, with Bandish Studios.',
+    seoTitle: 'Krisala × Hiranandani township launch campaign | Tumul Thakur',
     cover: '/covers/krisala-hiranandani.jpg',
     coverAlt: 'Ideas in White title card from the Krisala and Hiranandani launch film',
-    challenge:
-      'Krisala and Hiranandani were launching a 105-acre township in North Hinjawadi, Pune. The launch film had to explain smart-city features, from sensors to renewable energy and green corridors, without burying the architecture under charts.',
-    approach:
-      'Working with Bandish Studios, I designed the film’s on-screen graphics: thin line drawings that trace the buildings, and short data cards that appear, explain and leave. I carried the same look into eleven social posts and reels, set in Instrument Serif with a forest-green accent on white: the campaign’s “Ideas in White”.',
-    visualSystem: {
-      fontPairing: 'Instrument Serif with a technical sans',
-      primaryColors: [
-        { name: 'White', hex: '#FFFFFF', role: '“Ideas in White”' },
-        { name: 'Slate', hex: '#151719', role: 'Type' },
-        { name: 'Forest green', hex: '#2D6A4F', role: 'Accent' },
-        { name: 'Concrete grey', hex: '#EAEAEA', role: 'Grounds' },
-      ],
-      gridConcept: '16:9 film frames with wide margins',
-      designPhilosophy: 'Let the buildings lead; graphics arrive, explain and leave.',
-    },
-    applications: [
-      { title: 'Launch film graphics', category: 'Motion', description: 'Line drawings and data cards that explain the township’s smart-city features over the film.' },
-      { title: 'Social campaign', category: 'Social', description: 'Eleven posts and reels that carry “Ideas in White” onto phones.' },
-      { title: 'Line drawings', category: 'Illustration', description: 'Fine elevations of the buildings, used in the film and the posts.' },
+    hero: { k: 'krisala/film', alt: 'Ideas in White, the title card of the Krisala × Hiranandani launch film' },
+    brief: [
+      'Krisala and Hiranandani were launching a township in North Hinjawadi. The launch film had two leaders speaking about the vision behind it, and a lot of facts to get across.',
+      'I worked on this at Bandish Studios. My part was the graphics on screen and the social posts that ran around the film.',
     ],
-    outcome:
-      'On-screen graphics for the 4K launch film and an eleven-post campaign that reached over 1,00,000 organic impressions during the preview launch.',
-    featured: true,
-    accentColor: '#2D6A4F',
+    chapters: [
+      {
+        title: 'The film',
+        text: [
+          'The graphics had one rule: arrive, say one thing, leave. Big numbers sit next to the person speaking and never over their face. Section titles are short words, lit like part of the set.',
+        ],
+        films: [
+          {
+            youtube: 'Y8ilDKs7T4w',
+            poster: 'krisala/film',
+            title: 'Ideas in White',
+            text: 'The vision behind the Krisala × Hiranandani township. Published on the Krisala Developers channel.',
+            length: 'Film',
+          },
+        ],
+      },
+      {
+        title: 'Towers after dark',
+        text: ['The first posts were teasers: black and gold, the outline of a tower and very little text. These three ran as reels.'],
+        layout: 'three',
+        pictures: [
+          { k: 'krisala/post-01', alt: 'Krisala × Hiranandani teaser reel of a tower at night' },
+          { k: 'krisala/post-02', alt: 'Krisala × Hiranandani teaser reel, tower detail' },
+          { k: 'krisala/post-03', alt: 'Krisala × Hiranandani teaser reel, tower and sky' },
+        ],
+      },
+      {
+        title: 'Eleven posts, June to August 2025',
+        text: [
+          'After the teasers came gold line drawings of the buildings, then the green of the hills around the site, and last the poster for the film. Four of them are here. Click one to see it larger.',
+        ],
+        layout: 'gallery',
+        pictures: [
+          { k: 'krisala/post-08', alt: 'Gold line drawing of the township on black' },
+          { k: 'krisala/post-09', alt: 'Large type over green hills' },
+          { k: 'krisala/post-10', alt: 'Large type over green hills, second in the set' },
+          { k: 'krisala/post-11', alt: 'Ideas in White poster with the leadership of both companies' },
+        ],
+      },
+    ],
+    result: 'The film is on the Krisala Developers channel, and the eleven posts passed 1,00,000 organic impressions.',
+  },
+  {
+    id: 'tellerra-agri',
+    title: 'Tellerra Agri',
+    kind: 'Branding',
+    discipline: 'Brand guidelines',
+    client: 'Tellerra Agri Pvt. Ltd.',
+    year: '2026',
+    did: ['Brand guidelines', 'Icons and layouts', 'Stationery, packaging and workwear', 'Brand film'],
+    intro: 'A 66-page brand book and a film for a company that sells seeds, plants and farm supplies, in English and Marathi.',
+    summary:
+      'Brand guidelines and a brand film for Tellerra Agri: logo rules in English and Marathi, eight colours, icons, packaging and workwear, by Tumul Thakur.',
+    seoTitle: 'Tellerra Agri brand guidelines and film | Tumul Thakur, brand designer in Pune',
+    cover: '/covers/tellerra-agri.jpg',
+    coverAlt: 'Tellerra Agri business cards, one side in English and one in Marathi',
+    hero: { k: 'tellerra/card', alt: 'Tellerra Agri business cards in dark green, one side in English and one in Marathi' },
+    card: { k: 'tellerra/shirt', alt: 'Farm worker in a dark green shirt with the Tellerra tree symbol on the back' },
+    brief: [
+      'Tellerra sells seeds, crop solutions, nursery supplies and other things farmers need. The name joins Tellus, the Roman goddess of the Earth, and Terra, which means earth.',
+      'The brand has to work on a seed bag, a shirt in a field and a slide in a boardroom, and it has to work in two languages. So the job was a book of rules that printers, distributors and new staff can follow without asking.',
+    ],
+    chapters: [
+      {
+        title: 'A tree cut out of a plot of land',
+        text: [
+          'The symbol is a rounded plot of ground with a tree cut from it, so whatever is behind the logo shows through the tree.',
+          'The book measures it all from one unit, the height of the small line under the name. It also says which colour of logo goes on which background, so nobody has to guess.',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'tellerra/logo-variations', alt: 'Four versions of the Tellerra logo: horizontal, stacked, symbol and wordmark' },
+          { k: 'tellerra/logo-construction', alt: 'Construction drawing of the Tellerra logo with measured units' },
+          { k: 'tellerra/name', alt: 'Guidelines page explaining the name: Tellus plus Terra' },
+          { k: 'tellerra/logo-matrix', alt: 'Chart showing which logo colour works on which background' },
+        ],
+      },
+      {
+        title: 'The same brand in Marathi',
+        text: ['The Marathi logo follows the same rules as the English one, and Marathi text has its own typeface. Where both are needed, each gets its own space: English on one side of a business card, Marathi on the other.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'tellerra/logo-marathi', alt: 'Tellerra logo in Marathi, stacked and horizontal' },
+          { k: 'tellerra/type-khand', alt: 'Khand, the Marathi typeface used by Tellerra' },
+        ],
+      },
+      {
+        title: 'Land, drawn as lines',
+        text: ['Contour lines are how a map shows the shape of the ground, so they became the pattern. The icons are drawn the same way: a heavy outline, a fine line inside it and a dashed line at the centre.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'tellerra/visual-pattern', alt: 'Contour line pattern on dark green' },
+          { k: 'tellerra/visual-icons', alt: 'Eight line icons: seeds, plants, crop solutions, nursery supplies, inputs, partnerships, land and harvest' },
+        ],
+      },
+      {
+        title: 'In the field',
+        text: ['Seed bags, crates, a tote and what people wear to work. These are mock-ups from the book.'],
+        layout: 'three',
+        pictures: [
+          { k: 'tellerra/packaging', alt: 'Tellerra bags of millet, paddy and rajma' },
+          { k: 'tellerra/shirt', alt: 'Farm worker in a dark green Tellerra shirt' },
+          { k: 'tellerra/cap', alt: 'Dark green Tellerra cap on a crate of lemons' },
+          { k: 'tellerra/crate', alt: 'Dark green Tellerra produce crates' },
+          { k: 'tellerra/tote', alt: 'Tellerra tote bag with contour lines, full of vegetables' },
+          { k: 'tellerra/pin', alt: 'Tellerra enamel pin on a green jacket' },
+        ],
+      },
+      {
+        title: 'The film',
+        text: ['Thirty-nine seconds that take the logo, colours and pattern from the book and show how they fit together.'],
+        films: [{ src: '/video/tellerra-brand-film.mp4', poster: 'tellerra/film', title: 'Tellerra brand film', text: 'From a field to a logo, and back to the field.', length: '0:39' }],
+      },
+    ],
+    colours: [
+      { name: 'Deep Forest', hex: '#153116', use: 'Logo and text' },
+      { name: 'Forest Green', hex: '#244C35', use: 'Large areas' },
+      { name: 'Leaf Green', hex: '#78945B', use: 'Nature, growth' },
+      { name: 'Earth Gold', hex: '#D5B66A', use: 'Small details' },
+      { name: 'Terracotta', hex: '#92411C', use: 'Worked soil' },
+      { name: 'Deep Navy', hex: '#192D45', use: 'Formal papers' },
+      { name: 'Natural Beige', hex: '#EDE9DC', use: 'Quiet pages' },
+      { name: 'Cream', hex: '#FCF7EF', use: 'Background' },
+    ],
+    type: 'General Sans for English and Khand for Marathi. Both are plain and sturdy, so a page with two languages still looks like one brand.',
+    result: 'One 66-page book and one film that everyone who works with Tellerra can use.',
+  },
+  {
+    id: 'mi-cocina-calendar',
+    title: 'Mi Cocina 2027 calendar',
+    kind: 'Print',
+    discipline: 'Wall calendar',
+    client: 'Mi Cocina, Mexican restaurant and bar',
+    place: 'Baner, Pune',
+    year: '2026',
+    did: ['Concept', 'Art direction', 'Illustrated layouts', 'Print files'],
+    intro: 'An A3 wall calendar where every month is built out of something from a Mexican kitchen or a Mexican party.',
+    summary:
+      'A3 wall calendar for Mi Cocina, a Mexican restaurant in Baner, Pune. Twelve months made of churros, lotería cards, corn and a piñata. By Tumul Thakur.',
+    seoTitle: 'Mi Cocina 2027 wall calendar design | Tumul Thakur, Pune',
+    cover: '/covers/mi-cocina-calendar.jpg',
+    coverAlt: 'Mi Cocina 2027 calendars fanned out, cover in front',
+    card: { k: 'calendar/thumb', alt: 'Mi Cocina 2027 calendars fanned out, with the chilli sun cover in front of June and August' },
+    hero: { k: 'calendar/mock-wall', alt: 'Mock-up of the Mi Cocina 2027 wall calendar hanging on a sunlit wall, cover showing a sun made of chillies, tacos and avocados' },
+    brief: [
+      'Most restaurant calendars are a food photo on top and a grid of dates below.',
+      'I wanted the dates themselves to be the picture. So there is no grid on any page: in February the numbers are churros, in April they are ice cubes in a margarita.',
+    ],
+    chapters: [
+      {
+        title: 'The date grid, twelve ways',
+        text: [
+          'Each month started with one question: what in this kitchen already comes in rows? Bunting does. So do corn kernels, salsa bowls and lotería cards.',
+          'The object changes every month. The lettering, the grain and the five colours don’t, so it still reads as one set.',
+        ],
+        layout: 'wide',
+        pictures: [{ k: 'calendar/mock-row', alt: 'Mock-up of January, September and November hanging side by side' }],
+      },
+      {
+        title: 'Two sets of festivals',
+        text: [
+          'It is a Mexican restaurant in Pune, so the calendar follows both. Makar Sankranti, Gudi Padwa, Ganesh Chaturthi and Diwali share the year with Cinco de Mayo, Mexican Independence Day and Día de Muertos.',
+          'October is marigold garlands because both countries use them, for Diwali and for the ofrenda.',
+        ],
+        layout: 'wide',
+        pictures: [{ k: 'calendar/mock-table', alt: 'Mock-up of six calendar pages laid out on a green table' }],
+      },
+      {
+        title: 'All fourteen pages',
+        text: ['The full artwork, cover to back. Click a page to see it larger.'],
+        layout: 'gallery',
+        pictures: [
+          { k: 'calendar/00-cover', alt: 'Cover: a sun of chillies, tacos, avocados and limes around 2027', caption: 'Cover, a sun made of chillies and tacos' },
+          { k: 'calendar/01-january', alt: 'January: dates cut into papel picado bunting', caption: 'January, papel picado' },
+          { k: 'calendar/02-february', alt: 'February: dates shaped from churros, with a bowl of chocolate', caption: 'February, churros and chocolate' },
+          { k: 'calendar/03-march', alt: 'March: dates on slices of onion, tomato and avocado falling into a taco', caption: 'March, taco fillings' },
+          { k: 'calendar/04-april', alt: 'April: dates on ice cubes in a margarita glass', caption: 'April, ice in a margarita' },
+          { k: 'calendar/05-may', alt: 'May: dates on the skin of a pineapple', caption: 'May, a pineapple' },
+          { k: 'calendar/06-june', alt: 'June: dates in bowls of salsa on a tiled table', caption: 'June, salsa bowls' },
+          { k: 'calendar/07-july', alt: 'July: dates on kernels of corn', caption: 'July, a corn cob' },
+          { k: 'calendar/08-august', alt: 'August: dates on prickly pear cactus pads', caption: 'August, prickly pear' },
+          { k: 'calendar/09-september', alt: 'September: dates as lotería cards', caption: 'September, lotería cards' },
+          { k: 'calendar/10-october', alt: 'October: dates on marigold garlands', caption: 'October, marigold garlands' },
+          { k: 'calendar/11-november', alt: 'November: dates on sugar skulls on the shelves of an ofrenda', caption: 'November, sugar skulls' },
+          { k: 'calendar/12-december', alt: 'December: dates wrapped around a piñata', caption: 'December, a piñata' },
+          { k: 'calendar/13-back-page', alt: 'Back page with a QR code to the menu and the restaurant’s address', caption: 'Back page, scan for the menu' },
+        ],
+      },
+    ],
+    colours: [
+      { name: 'Chilli red', hex: '#C23D1B', use: 'Backgrounds and weekends' },
+      { name: 'Cocina green', hex: '#114921', use: 'Backgrounds' },
+      { name: 'Marigold', hex: '#FEB640', use: 'Month names' },
+      { name: 'Masa cream', hex: '#EFE3CB', use: 'Paper and small type' },
+      { name: 'Mole brown', hex: '#2E0F08', use: 'Shadows and dates' },
+    ],
+    type: 'Thesead for everything, the same letters as the restaurant’s website.',
+    result: 'Fourteen A3 pages, prepared at 300 dpi with 3 mm bleed for double-sided printing. The hanging shots here are mock-ups made from the print artwork.',
+  },
+  {
+    id: 'bimacme-videos',
+    title: 'Bimacme videos',
+    kind: 'Social and video',
+    discipline: 'LinkedIn videos',
+    client: 'Bimacme Engineering Services',
+    place: 'Pune and London',
+    year: '2026',
+    did: ['Video editing', 'Motion graphics', 'Captions', 'Brand on screen'],
+    intro: 'A running series of LinkedIn videos that explain building coordination to people who already know the subject.',
+    summary:
+      'LinkedIn videos for Bimacme, a Pune MEP BIM firm: talking-head edits with motion graphics that explain clashes, shop drawings and fire strategy.',
+    seoTitle: 'Bimacme LinkedIn videos and motion graphics | Tumul Thakur',
+    cover: '/covers/bimacme-videos.jpg',
+    coverAlt: 'Six frames from Bimacme LinkedIn videos',
+    card: { k: 'bimacme-videos/card', alt: 'Six frames from Bimacme LinkedIn videos' },
+    hero: { k: 'bimacme-videos/beyond-clash-reports', alt: 'Frame from a Bimacme video: One clash. Everything waits. A schedule animates beside the speaker' },
+    brief: [
+      'Bimacme’s buyers are engineers on LinkedIn. They can tell in ten seconds if a video about BIM was made by someone who doesn’t follow it.',
+      'The footage is simple: the founder or an engineer talking to camera in the office. I edit it, caption it, and draw the thing they are describing next to them while they describe it.',
+    ],
+    chapters: [
+      {
+        title: 'Explaining one problem at a time',
+        text: [
+          'Each video takes one thing that goes wrong on site. If the speaker says a duct has to sit 50 mm from a wall, you see the wall, the duct and the 50 mm.',
+          'Everything on screen uses the brand: the navy, the datum blue, the split-A as a wipe between scenes. Captions stay on, because a lot of people watch LinkedIn without sound.',
+        ],
+        films: [
+          {
+            src: '/video/bimacme-beyond-clash-reports.mp4',
+            poster: 'bimacme-videos/beyond-clash-reports',
+            title: 'Beyond clash reports',
+            text: 'A sprinkler ends up where the ceiling light should go. The video follows what that one clash does to the week.',
+            length: '1:38',
+          },
+          {
+            src: '/video/bimacme-fire-strategy.mp4',
+            poster: 'bimacme-videos/fire-strategy',
+            title: 'When the fire strategy changed',
+            text: 'A finished project is reviewed again, the walls change, and every hole in them has to follow.',
+            length: '1:33',
+          },
+          {
+            src: '/video/bimacme-shop-drawings.mp4',
+            poster: 'bimacme-videos/shop-drawings',
+            title: 'Shop drawings you can build from',
+            text: 'Why a drawing can be approved and still not work on site, and what to agree before modelling starts.',
+            length: '1:26',
+          },
+          {
+            src: '/video/bimacme-five-steps.mp4',
+            poster: 'bimacme-videos/five-steps',
+            title: 'Five steps to start a project',
+            text: 'What happens between signing with Bimacme and the first model, from scope to kickoff.',
+            length: '1:20',
+          },
+        ],
+      },
+      {
+        title: 'The company on film',
+        text: ['A longer introduction to the company, and a short showreel I made for the new identity.'],
+        films: [
+          {
+            src: '/video/bimacme-company-film.mp4',
+            poster: 'bimacme-videos/company-film',
+            title: 'Company film',
+            text: 'Who Bimacme is, how the team works and where it fits on a UK project.',
+            length: '2:01',
+          },
+          {
+            src: '/video/bimacme-brand-showreel.mp4',
+            poster: 'bimacme-videos/brand-showreel',
+            title: 'Brand showreel',
+            text: 'The mark, colours, type and applications in fifteen seconds, sized for the feed.',
+            length: '0:15',
+            portrait: true,
+          },
+        ],
+      },
+      {
+        title: 'Case studies on YouTube',
+        text: ['Three longer films about how the team works, for people who want more than a feed post.'],
+        films: [
+          { youtube: 'O6aeSKlZiJE', title: 'Advanced builder’s work coordination', text: 'Planning the holes in walls and slabs before the concrete is poured.', length: 'YouTube' },
+          { youtube: 'tg9CZbdCrHY', title: 'Constructible or just clash-free?', text: 'A model can have no clashes and still be impossible to build.', length: 'YouTube' },
+          { youtube: 'RuLSCmYYwkQ', title: 'Engineering tomorrow', text: 'How Bimacme approaches MEP and BIM work.', length: 'YouTube' },
+        ],
+      },
+    ],
+    result: 'An ongoing job. These are a selection from the videos I have edited for Bimacme through 2026.',
+  },
+  {
+    id: 'bimacme',
+    title: 'Bimacme identity',
+    kind: 'Branding',
+    discipline: 'Brand identity',
+    client: 'Bimacme Engineering Services',
+    place: 'Pune and London',
+    year: '2026',
+    did: ['Logo', 'Visual identity', 'Stationery', 'Brand guidelines'],
+    intro: 'A new identity for an engineering firm: a letter A split in two, and the gap in the middle is the point.',
+    summary:
+      'Brand identity for Bimacme, a Pune MEP BIM firm: a split-A mark, navy palette, stationery, ID cards and site gear. Designed by Tumul Thakur.',
+    seoTitle: 'Bimacme brand identity and logo design | Tumul Thakur, Pune',
+    cover: '/covers/bimacme.jpg',
+    coverAlt: 'Bimacme business cards in navy, blue and white',
+    card: { k: 'bimacme/thumb', alt: 'Rows of Bimacme business cards in navy, blue and white' },
+    hero: { k: 'bimacme/mock-folder', alt: 'Bimacme presentation folders in navy and white' },
+    brief: [
+      'Bimacme coordinates building services. It works out how ducts, pipes and cables pass each other in the space above a ceiling before anyone cuts metal.',
+      'Most companies in this field use a blue cube or a wireframe building. Bimacme needed to look exact and senior to engineers in the UK, and like itself.',
+    ],
+    chapters: [
+      {
+        title: 'The split A',
+        text: [
+          'The A in the middle of the name is made of two shapes that lean on each other without touching. The gap is the job: finding the space for things to pass through.',
+          'It works as the letter in the wordmark, and alone as an app icon or a stamp on a drawing.',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'bimacme/03', alt: 'Construction of the Bimacme split-A mark' },
+          { k: 'bimacme/04', alt: 'Anatomy of the Bimacme logo' },
+          { k: 'bimacme/01', alt: 'The Bimacme logo' },
+          { k: 'bimacme/11', alt: 'The Bimacme mark as a browser icon' },
+        ],
+      },
+      {
+        title: 'Mostly navy',
+        text: ['Navy does most of the work, because drawings and spreadsheets are already bright enough. The lighter blue is saved for the mark and for things you can click.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'bimacme/05', alt: 'The Bimacme colour palette' },
+          { k: 'bimacme/06', alt: 'The Bimacme typefaces, Effra and Switzer' },
+        ],
+      },
+      {
+        title: 'On paper and on site',
+        text: ['Folders and envelopes for the office, ID cards for the team, and helmets and vests for site visits.'],
+        layout: 'three',
+        pictures: [
+          { k: 'bimacme/mock-envelope', alt: 'Bimacme envelopes in navy and white' },
+          { k: 'bimacme/12', alt: 'Bimacme safety vest and helmet' },
+          { k: 'bimacme/09', alt: 'Bimacme employee ID card on a blue lanyard' },
+        ],
+      },
+    ],
+    colours: [
+      { name: 'Marine navy', hex: '#0C1D49', use: 'Main colour' },
+      { name: 'Datum blue', hex: '#3D7FE2', use: 'The mark and links' },
+      { name: 'Blue charcoal', hex: '#010F1C', use: 'Dark backgrounds' },
+      { name: 'Chrome white', hex: '#E8F1F6', use: 'Light backgrounds' },
+    ],
+    type: 'Effra for headings, Switzer for text.',
+    result: 'The identity now runs through everything else I make for Bimacme: the website, the LinkedIn videos and the case study films.',
   },
   {
     id: 'sangreen-logistics',
-    number: '07',
     title: 'Sangreen Logistics',
-    category: 'BRAND GUIDELINES',
-    categoryTag: 'Logistics brand guidelines',
+    kind: 'Branding',
     discipline: 'Brand guidelines',
-    year: '2025',
     client: 'Sangreen Logistics Pvt. Ltd.',
-    role: ['Brand guidelines', 'Logo system', 'Stationery and ID cards', 'Merchandise and uniforms', 'Vehicle graphics'],
-    deliverables: [
-      '26-section brand guidelines',
-      'Logo construction and clear space',
-      'Full stationery set',
-      'ID cards and uniforms',
-      'Merchandise specs',
-    ],
-    heroTagline: 'A 26-section brand guidelines book for a freight and warehousing company: one set of rules from the letterhead to the side of a truck.',
+    agency: 'Bandish Studios',
+    year: '2025',
+    did: ['Brand guidelines', 'Stationery', 'Uniforms and merchandise'],
+    intro: 'A 26-section rulebook for a freight and warehousing company, written so a printer can follow it without calling anyone.',
     summary:
-      'A 26-section brand guidelines book for Sangreen Logistics: logo rules, Rubik type, stationery, ID cards, uniforms and vehicle graphics.',
-    seoTitle: 'Sangreen Logistics brand guidelines — Tumul Thakur, brand designer in Pune',
+      'A 26-section brand guidelines book for Sangreen Logistics: logo rules, Rubik type, stationery sizes, ID cards, caps and uniforms. With Bandish Studios.',
+    seoTitle: 'Sangreen Logistics brand guidelines design | Tumul Thakur, Pune',
     cover: '/covers/sangreen-logistics.jpg',
-    coverAlt: 'Sangreen Logistics horizontal logo in blue and green',
-    challenge:
-      'Sangreen Logistics moves freight by road and rail and runs warehouses across India. Its logo was being stretched on trailers, retyped on letterheads and recoloured by every printer. It needed one document that any vendor could follow.',
-    approach:
-      'I wrote and designed a 26-section brand guidelines book around the loop mark, dusk blue (#274482) and forest green (#459652). It sets clear space and minimum sizes, the Rubik type family, and exact specs for business cards, A4 letterheads, two envelope sizes, CR80 ID cards, embroidered caps and polos, and vehicle graphics.',
-    visualSystem: {
-      fontPairing: 'Rubik, from Light to Black',
-      primaryColors: [
-        { name: 'Dusk blue', hex: '#274482', role: 'Trust and structure' },
-        { name: 'Forest green', hex: '#459652', role: 'Growth and movement' },
-        { name: 'White', hex: '#FFFFFF', role: 'Space' },
-        { name: 'Black', hex: '#000000', role: 'Text' },
-      ],
-      gridConcept: 'Clear space measured in units of the mark',
-      designPhilosophy: 'One rulebook for the boardroom and the highway.',
-    },
-    applications: [
-      { title: 'Stationery', category: 'Print', description: 'Business cards (3.5 × 2 in), A4 letterheads and two envelope sizes.' },
-      { title: 'ID cards', category: 'Team', description: 'CR80 ID cards, woven lanyards and desk name plates.' },
-      { title: 'Merchandise and uniforms', category: 'Objects', description: 'Embroidered caps, pin badges, gift sets and polo placement rules.' },
+    coverAlt: 'Sangreen Logistics letterhead and business cards',
+    hero: { k: 'sangreen/cover', alt: 'Cover of the Sangreen Logistics brand guidelines' },
+    card: { k: 'sangreen/thumb', alt: 'Sangreen Logistics letterhead and business cards on blue' },
+    brief: [
+      'Sangreen Logistics moves freight and runs warehouses. A company like that gets its name printed by a lot of people it has never met: card printers, uniform makers, sign shops.',
+      'I made this at Bandish Studios. The aim was one book any of them could open, find their page and get it right.',
     ],
-    outcome:
-      'Printers, uniform suppliers and vehicle-wrap fabricators now work from the same 26-section book, so the brand looks the same in a boardroom and on a highway.',
-    featured: true,
-    accentColor: '#274482',
+    chapters: [
+      {
+        title: 'The logo, with no guesswork',
+        text: [
+          'The first half is about the mark: how it is built, how much space it needs, how small it can go, and what not to do to it. Clear space is measured in pieces of the logo, so nobody needs a ruler.',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'sangreen/logo', alt: 'Sangreen Logistics primary logo' },
+          { k: 'sangreen/grid', alt: 'Construction grid of the Sangreen Logistics logo' },
+          { k: 'sangreen/clear-space', alt: 'Clear space rules for the Sangreen Logistics logo' },
+          { k: 'sangreen/misuse', alt: 'Examples of incorrect use of the logo' },
+        ],
+      },
+      {
+        title: 'Exact sizes for the printer',
+        text: ['Every piece of stationery has a drawing with measurements, then a picture of the finished thing. Business cards are 3.5 × 2 inches, and there are two sizes of envelope.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'sangreen/card-spec', alt: 'Measured drawing of the business card' },
+          { k: 'sangreen/card', alt: 'Finished Sangreen Logistics business cards' },
+          { k: 'sangreen/letterhead-spec', alt: 'Measured drawing of the letterhead' },
+          { k: 'sangreen/letterhead', alt: 'Finished Sangreen Logistics letterhead' },
+        ],
+      },
+      {
+        title: 'What people wear and carry',
+        text: ['ID cards, folders, caps and polos, with notes on where the logo goes on each one.'],
+        layout: 'three',
+        pictures: [
+          { k: 'sangreen/id-card', alt: 'Sangreen Logistics ID card on a blue lanyard' },
+          { k: 'sangreen/cap', alt: 'White and blue Sangreen Logistics cap' },
+          { k: 'sangreen/folder', alt: 'Sangreen Logistics presentation folder' },
+        ],
+      },
+    ],
+    colours: [
+      { name: 'Dusk blue', hex: '#274482', use: 'Main colour' },
+      { name: 'Forest green', hex: '#459652', use: 'Second colour' },
+      { name: 'White', hex: '#FFFFFF', use: 'Backgrounds' },
+    ],
+    type: 'Rubik, from Light to Black.',
+    result: 'A 26-section guidelines book covering the logo, colour, type, stationery, ID cards, uniforms and gifts.',
   },
   {
     id: 'sangreen-future-renewables',
-    number: '08',
     title: 'Sangreen Renewables',
-    category: 'BRAND IDENTITY / ENVIRONMENTAL',
-    categoryTag: 'Renewable energy brand',
-    discipline: 'Brand and spaces',
+    kind: 'Branding',
+    discipline: 'Brand and office graphics',
+    client: 'Sangreen Future Renewables',
     agency: 'Bandish Studios',
     year: '2025',
-    client: 'Sangreen Future Renewables (with Bandish Studios)',
-    role: ['Brand identity', 'Brand guidelines', 'Office graphics', 'Brochure', 'Exhibition stand'],
-    deliverables: [
-      'Brand identity and construction',
-      'Brand guidelines, 2025 edition',
-      'Capabilities brochure',
-      'Office wall graphics and signage',
-      'Trade exhibition stand',
-      'Stationery and ID cards',
-    ],
-    heroTagline: 'Brand guidelines, a capabilities brochure, office wall graphics and an exhibition stand for a wind and solar infrastructure company.',
+    did: ['Brand guidelines', 'Office wall graphics', 'Brochure', 'Exhibition stand'],
+    intro: 'Guidelines, a brochure, office walls and an exhibition stand for a company that builds wind and solar farms.',
     summary:
-      'Brand guidelines, brochure, office wall graphics and an exhibition stand for Sangreen Future Renewables, a wind and solar infrastructure company.',
-    seoTitle: 'Sangreen Future Renewables brand and office graphics — Tumul Thakur',
+      'Brand guidelines, office wall graphics, a brochure and an exhibition stand for Sangreen Future Renewables, a wind and solar company. With Bandish Studios.',
+    seoTitle: 'Sangreen Renewables brand and office graphics | Tumul Thakur',
     cover: '/covers/sangreen-future-renewables.jpg',
-    coverAlt: 'Sangreen Future Renewables wall graphic of wind turbines being installed in an office',
-    challenge:
-      'Sangreen Future Renewables builds the balance of plant for wind and solar farms: the civil, electrical and mechanical work around the turbines. It needed to look credible in a dense technical brochure and on an office wall.',
-    approach:
-      'With Bandish Studios, I designed the 2025 brand guidelines, a capabilities brochure, line illustrations of turbines and the office’s wall graphics. Light sea green (#3FACA2) and architectural greys carry the system, and the turbine drawings replace the usual leaf-and-sun clichés.',
-    visualSystem: {
-      fontPairing: 'Rubik, from 300 to 900',
-      primaryColors: [
-        { name: 'Sea green', hex: '#3FACA2', role: 'The main colour' },
-        { name: 'Light grey', hex: '#D9D9D9', role: 'Grounds and tints' },
-        { name: 'Carbon', hex: '#111111', role: 'Text' },
-        { name: 'White', hex: '#FFFFFF', role: 'Space' },
-      ],
-      gridConcept: 'Turbine drawings on a 12-column layout',
-      designPhilosophy: 'Engineering drawings instead of eco clichés.',
-    },
-    applications: [
-      { title: 'Office wall graphics', category: 'Spaces', description: 'Full-height wall graphics and turbine illustrations for offices and corridors.' },
-      { title: 'Capabilities brochure', category: 'Print', description: 'Civil, electrical and mechanical capabilities, with the wind pipeline in figures.' },
-      { title: 'Brand guidelines', category: 'Rules', description: 'Symbol geometry, clear space, minimum sizes, Rubik type and how to apply them.' },
-      { title: 'Exhibition stand', category: 'Events', description: 'Branded louvres, a meeting area and backlit panels for trade shows.' },
+    coverAlt: 'Sangreen Future Renewables cards and badges on teal',
+    card: { k: 'renewables/thumb', alt: 'Sangreen Future Renewables business cards and badges on teal' },
+    hero: { k: 'renewables/stand', alt: '3D render of the Sangreen Future Renewables exhibition stand' },
+    brief: [
+      'Sangreen Future Renewables does the civil, electrical and mechanical work around wind turbines and solar panels. The brand had to work on a business card and across a whole office wall.',
+      'I made this at Bandish Studios.',
     ],
-    outcome:
-      'A 2025 brand guidelines book, a capabilities brochure, wall graphics installed in the office and modular panels for trade exhibitions.',
-    featured: true,
-    accentColor: '#3FACA2',
+    chapters: [
+      {
+        title: 'Walls that say what the company does',
+        text: [
+          'I designed the graphics over photos of the real rooms while the office was still being fitted out. Turbines run the length of a wall, and a line of type follows you down the corridor: “Winds of change bring power.”',
+        ],
+        layout: 'pair',
+        pictures: [
+          { k: 'renewables/corridor', alt: 'Corridor graphic reading Winds of change bring power' },
+          { k: 'renewables/mission-wall', alt: 'Mission and vision wall panels' },
+          { k: 'renewables/quote-wall', alt: 'Wall graphic with a quote beside a screen' },
+          { k: 'renewables/turbine-wall', alt: 'Wind turbine wall graphic for the Sangreen Future Renewables office' },
+        ],
+      },
+      {
+        title: 'An exhibition stand',
+        text: ['The same turbines and sea green, built up as a stand with a meeting area inside. Shown here as a 3D render.'],
+        pictures: [
+          { k: 'renewables/stand-2', alt: '3D render of the exhibition stand from another side' },
+        ],
+      },
+      {
+        title: 'The rules behind it',
+        text: ['The guidelines set out how the symbol is drawn, how small it can go, the two colours and the typeface, then apply them to cards, letters, ID cards and a brochure.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'renewables/construction', alt: 'Construction of the Sangreen Future Renewables symbol' },
+          { k: 'renewables/palette', alt: 'Sangreen Future Renewables colours' },
+          { k: 'renewables/cards', alt: 'Sangreen Future Renewables business cards' },
+          { k: 'renewables/brochure', alt: 'Sangreen Future Renewables brochure' },
+        ],
+      },
+    ],
+    colours: [
+      { name: 'Sea green', hex: '#3FACA2', use: 'Main colour' },
+      { name: 'Light grey', hex: '#D9D9D9', use: 'Backgrounds and tints' },
+    ],
+    type: 'Rubik, all the way through.',
+    result: 'A guidelines book, a brochure, stationery, a set of wall graphics for the office and an exhibition stand design.',
   },
   {
     id: 'sidhivinayak-precast',
-    number: '09',
     title: 'Siddhivinayak Precast',
-    category: 'BRAND IDENTITY / INDUSTRIAL',
-    categoryTag: 'Precast concrete brand kit',
-    discipline: 'Brand identity',
+    kind: 'Branding',
+    discipline: 'Brand kit',
+    client: 'Siddhivinayak Precast Pipes',
     agency: 'Bandish Studios',
     year: '2024',
-    client: 'Siddhivinayak Precast Pipes (with Bandish Studios)',
-    role: ['Brand identity', 'Brand guidelines', 'Industrial communication', 'Stationery'],
-    deliverables: [
-      'Brand kit and guidelines',
-      'Infinity mark and clear space',
-      'Business cards',
-      'Letterhead and A4 envelope',
-      'Site ID cards',
-      'Tender and site communication',
-    ],
-    heroTagline: 'A brand kit for a maker of precast concrete pipes: an infinity mark, carrot orange and slate, and stationery that survives a factory yard.',
+    did: ['Brand kit', 'Stationery'],
+    intro: 'A brand kit for a maker of concrete pipes: an infinity mark, bright orange, and stationery that looks as solid as the product.',
     summary:
-      'Brand kit for Siddhivinayak Precast, a maker of concrete pipes: an infinity mark, orange and slate colours, Ubuntu type and stationery.',
-    seoTitle: 'Siddhivinayak Precast brand kit — Tumul Thakur, brand designer in Pune',
+      'Brand kit for Siddhivinayak Precast, a maker of concrete pipes: an infinity mark, orange and slate, Ubuntu type and stationery. With Bandish Studios.',
+    seoTitle: 'Siddhivinayak Precast brand kit | Tumul Thakur, Pune',
     cover: '/covers/sidhivinayak-precast.jpg',
-    coverAlt: 'Siddhivinayak Precast business cards on a dark ridged surface',
-    challenge:
-      'Siddhivinayak makes precast concrete pipes and drainage for civil projects. It had no vector logo, no rules and no templates, so every tender and letter looked different.',
-    approach:
-      'With Bandish Studios, I built a brand kit around a continuous infinity mark, for strength that lasts, in deep carrot orange (#EC6E2F) and dark slate (#28585D), set in Ubuntu. Then the applications: double-sided business cards, a letterhead, an A4 envelope and site ID cards on orange lanyards.',
-    visualSystem: {
-      fontPairing: 'Ubuntu, from Light to Bold',
-      primaryColors: [
-        { name: 'Carrot orange', hex: '#EC6E2F', role: 'High-visibility accent' },
-        { name: 'Dark slate', hex: '#28585D', role: 'The main colour' },
-        { name: 'Sonic silver', hex: '#737476', role: 'Concrete and steel' },
-        { name: 'Raisin black', hex: '#231F20', role: 'Text' },
-        { name: 'Anti-flash white', hex: '#F2F2F3', role: 'Ground' },
-      ],
-      gridConcept: 'Heavy blocks and wide margins, like formwork',
-      designPhilosophy: 'Built to look as solid as the product.',
-    },
-    applications: [
-      { title: 'Business cards', category: 'Stationery', description: 'Double-sided cards with a QR code.' },
-      { title: 'Letterhead', category: 'Correspondence', description: 'A formal letterhead for tenders and site letters.' },
-      { title: 'Site ID card', category: 'Team', description: 'ID cards on carrot-orange woven lanyards, easy to spot on site.' },
-      { title: 'A4 envelope', category: 'Mail', description: 'A clean layout with a full orange flap.' },
+    coverAlt: 'Siddhivinayak Precast cards on concrete steps',
+    hero: { k: 'siddhivinayak/cover', alt: 'Cover of the Siddhivinayak Precast brand kit' },
+    card: { k: 'siddhivinayak/thumb', alt: 'Siddhivinayak Precast cards in white, orange and teal on concrete steps' },
+    brief: [
+      'Siddhivinayak makes precast concrete pipes and drainage for civil projects. Its paperwork goes to contractors and government offices, so it has to look steady and be easy to read.',
+      'I made this at Bandish Studios: a compact kit the company could use straight away.',
     ],
-    outcome:
-      'Production-ready logo files, type and colour rules, and print templates for everything from the factory yard to government tenders.',
-    featured: true,
-    accentColor: '#EC6E2F',
+    chapters: [
+      {
+        title: 'A mark that doesn’t end',
+        text: ['The infinity symbol stands for pipes that keep going and last. The orange is as easy to spot as safety gear, and the slate sits close to wet concrete.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'siddhivinayak/logo', alt: 'The Siddhivinayak Precast infinity mark' },
+          { k: 'siddhivinayak/palette', alt: 'The Siddhivinayak Precast colours' },
+          { k: 'siddhivinayak/type', alt: 'Ubuntu, the Siddhivinayak Precast typeface' },
+          { k: 'siddhivinayak/foundation', alt: 'About page from the brand kit' },
+        ],
+      },
+      {
+        title: 'Stationery',
+        text: ['Business cards with a QR code, a letterhead for tenders, an A4 envelope with an orange flap, and ID cards on orange lanyards that are easy to spot on site.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'siddhivinayak/card', alt: 'Siddhivinayak Precast business cards' },
+          { k: 'siddhivinayak/id-card', alt: 'Siddhivinayak Precast ID card on an orange lanyard' },
+          { k: 'siddhivinayak/envelope', alt: 'Siddhivinayak Precast envelope with an orange flap' },
+          { k: 'siddhivinayak/letterhead', alt: 'Siddhivinayak Precast letterhead' },
+        ],
+      },
+    ],
+    colours: [
+      { name: 'Carrot orange', hex: '#EC6E2F', use: 'Main accent' },
+      { name: 'Dark slate', hex: '#28585D', use: 'Main colour' },
+      { name: 'Sonic silver', hex: '#737476', use: 'Secondary text' },
+      { name: 'Raisin black', hex: '#231F20', use: 'Text' },
+    ],
+    type: 'Ubuntu, from Light to Bold.',
+    result: 'Logo files, colour and type rules, and print templates for cards, letters, envelopes and ID cards.',
   },
   {
     id: 'social-media-creatives',
-    number: '10',
-    title: 'Social Media Creatives',
-    category: 'SOCIAL MEDIA DESIGN',
-    categoryTag: 'Banking, retail and hospitality',
+    title: 'Social media work',
+    kind: 'Social and video',
     discipline: 'Social media',
-    agency: 'Bandish Studios',
-    year: '2024 — 2025',
-    client: 'Bandhan Bank · Smart Bazaar · The Central Park Hotel · Bandish Studios',
-    role: ['Social media design', 'Motion graphics', 'Campaign design', 'Content planning'],
-    deliverables: ['Campaigns for four brands', 'Post and reel templates', 'Instagram reels', 'Carousel and grid layouts'],
-    heroTagline: 'Posts, carousels and reels for Bandhan Bank, Smart Bazaar and The Central Park Hotel: more than 100 pieces across very different brands.',
+    client: 'Butta Burger, Burgyard, Bandhan Bank, Smart Bazaar, The Central Park Hotel, Hotel Parc Estique',
+    year: '2024 to 2026',
+    did: ['Social media design', 'Reels and motion graphics'],
+    intro: 'Posts and reels for two burger places, a bank, a supermarket chain and two hotels, each in its own voice.',
     summary:
-      'Social media posts, carousels and reels for Bandhan Bank, Smart Bazaar and The Central Park Hotel: 100+ pieces and 90 million views.',
-    seoTitle: 'Social media design for Bandhan Bank and Smart Bazaar — Tumul Thakur',
+      'Social media posts and reels by Tumul Thakur for Butta Burger, Burgyard, Bandhan Bank, Smart Bazaar and The Central Park Hotel.',
+    seoTitle: 'Social media design for Butta Burger, Burgyard and Bandhan Bank | Tumul Thakur',
     cover: '/covers/social-media-creatives.jpg',
-    coverAlt: 'Smart Bazaar Instagram posts shown on a phone and beside it',
-    challenge:
-      'Four brands, four voices and daily deadlines: a national bank that has to sound trustworthy, a hypermarket chain running festival offers, a hotel selling food and events, and the agency’s own feed.',
-    approach:
-      'With Bandish Studios, I built separate post and reel templates (4:5 and 9:16) for each brand. For Bandhan Bank: clear hierarchy, numbers first. For Smart Bazaar: big offer lockups that read in a thumb-scroll. For The Central Park Hotel: food photography and event typography.',
-    visualSystem: {
-      fontPairing: 'Each brand’s own type, on shared grids',
-      primaryColors: [
-        { name: 'Bandish yellow', hex: '#FFE600', role: 'Agency feed' },
-        { name: 'Bandhan blue', hex: '#003B70', role: 'Banking' },
-        { name: 'Retail red', hex: '#D32F2F', role: 'Offers' },
-        { name: 'Pitch dark', hex: '#121417', role: 'Ground' },
-      ],
-      gridConcept: '4:5 feed posts and 9:16 reels',
-      designPhilosophy: 'Fast to make, clear in a thumb-scroll.',
-    },
-    applications: [
-      { title: 'Bandhan Bank', category: 'Banking', description: 'Clear type and simple hierarchy for financial products.' },
-      { title: 'The Central Park Hotel', category: 'Hospitality', description: 'Food photography, event typography and offers for the hotel’s restaurants.' },
-      { title: 'Smart Bazaar', category: 'Retail', description: 'Festival greetings and offers that stop the scroll, at national scale.' },
+    coverAlt: 'Butta Burger and Burgyard Instagram posts laid out in rows',
+    hero: { k: 'social/thumb', alt: 'Butta Burger and Burgyard Instagram posts laid out in rows' },
+    brief: [
+      'A bank can’t sound like a supermarket, and two burger places can’t look like each other. So every brand here has its own type, colours and way of making a joke.',
+      'Butta Burger and Burgyard are my own clients, from 2026. The bank, the supermarket and the hotels are from 2024 and 2025, when I was at Bandish Studios.',
     ],
-    outcome:
-      'More than 100 published pieces across banking, retail and hospitality. The tracked posts and reels in this case study add up to over 300,000 likes and 90 million views.',
-    featured: true,
-    accentColor: '#D84A38',
+    chapters: [
+      {
+        title: 'Butta Burger',
+        text: ['Yellow, loud and a bit silly. The burger fills the frame and the line stays short. Click a post to see it larger.'],
+        layout: 'gallery',
+        pictures: [
+          { k: 'butta/post-3-1', alt: 'Butta Burger post: The chase is over, your burger is here. Small cartoon men pull a burger with ropes' },
+          { k: 'butta/post-2-1', alt: 'Butta Burger post: Keep it simple, keep it tasty' },
+          { k: 'butta/post-4-1', alt: 'Butta Burger post: This is your sign to try our burgers' },
+          { k: 'butta/nov-3', alt: 'Butta Burger post with handwritten labels on each part of the burger' },
+          { k: 'butta/nov-4', alt: 'Butta Burger post: The classic comfort burger, held in black gloves' },
+          { k: 'butta/post-6-1', alt: 'Butta Burger post: Crispiest burger in town' },
+          { k: 'butta/nov-2-1', alt: 'Butta Burger post: Texture of things I love, close-up of a burger' },
+          { k: 'butta/nov-2-2', alt: 'Butta Burger post: Texture of things I love, close-up of cheesy fries' },
+        ],
+      },
+      {
+        title: 'Bad reviews at Butta Burger',
+        text: ['A carousel of made-up one-star reviews, written as jokes. The bartender remembers your order better than your girlfriend does. Somebody missed a court date.'],
+        layout: 'gallery',
+        pictures: [
+          { k: 'butta/nov-6', alt: 'Cover of the carousel: Bad reviews at Butta Burger' },
+          { k: 'butta/nov-6-2', alt: 'Joke one-star review about a bartender who remembered the order' },
+          { k: 'butta/nov-6-4', alt: 'Joke one-star review about shakes that were too good' },
+          { k: 'butta/nov-6-6', alt: 'Joke one-star review about missing a court date for a burger' },
+        ],
+      },
+      {
+        title: 'Butta Burger, moving',
+        text: ['Real footage from the restaurant, a student offer built as motion graphics, and a small game where you always win a burger.'],
+        films: [
+          { src: '/video/butta-burger-reel.mp4', poster: 'butta/reel', title: 'I look good', text: 'A fast reel cut from footage shot at the restaurant.', length: '0:22', portrait: true },
+          { src: '/video/butta-burger-student-deal.mp4', poster: 'butta/student-deal', title: 'Student deal', text: 'The offer, drawn and animated.', length: '0:24', portrait: true },
+          { src: '/video/butta-burger-game.mp4', poster: 'butta/game', title: 'Start game', text: 'A pixel game where the burger is the prize.', length: '0:18', portrait: true },
+        ],
+      },
+      {
+        title: 'Burgyard',
+        text: ['Burgyard is red, black and run by a raccoon. In this carousel he gets closer to your fries with every swipe, until they’re gone.'],
+        layout: 'gallery',
+        pictures: [
+          { k: 'burgyard/fries-1', alt: 'Burgyard post: Who ate my fries?! Raccoon ears behind a chair' },
+          { k: 'burgyard/fries-2', alt: 'Burgyard post: Come closer. The raccoon’s eyes appear' },
+          { k: 'burgyard/fries-3', alt: 'Burgyard post: Closerrr. The raccoon in sunglasses eating a fry' },
+          { k: 'burgyard/fries-4', alt: 'Burgyard post: Follow your hunger. The fries packet is empty' },
+          { k: 'burgyard/post-02', alt: 'Burgyard post: You think you can handle the spice? A burger in red leather gloves' },
+          { k: 'burgyard/post-01', alt: 'Burgyard post: Biscoff Blitz shake shown as a song in a music player' },
+          { k: 'burgyard/post-04', alt: 'Burgyard post with handwritten labels on a crispy chicken burger' },
+          { k: 'burgyard/post-06-2', alt: 'Burgyard post: Texture of things I love, close-up of a wrap' },
+        ],
+      },
+      {
+        title: 'The raccoon on the box',
+        text: ['The same raccoon went on the takeaway box, so what turns up at your door looks like the feed you ordered from.'],
+        pictures: [{ k: 'burgyard/box', alt: 'Burgyard takeaway burger box in red and black, shown from every side' }],
+      },
+      {
+        title: 'Bandhan Bank',
+        text: ['Fraud warnings, savings, festivals and awareness days. Simple illustrations and one message per post, because nobody reads a paragraph about passwords on Instagram.'],
+        pictures: [
+          { k: 'social/bandhan-grid', alt: 'A grid of Bandhan Bank posts' },
+        ],
+      },
+      {
+        title: 'Smart Bazaar',
+        text: ['Offers with a deadline. The price is the biggest thing in the frame and the product comes second.'],
+        layout: 'wide',
+        pictures: [{ k: 'social/smart-bazaar', alt: 'Smart Bazaar offer posts shown on a phone' }],
+      },
+      {
+        title: 'Two hotels',
+        text: ['The Central Park Hotel and Hotel Parc Estique. Food, events and rooms, with the photography left alone and small, quiet type.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'social/central-park', alt: 'The Central Park Hotel posts shown on a phone' },
+          { k: 'social/central-park-grid', alt: 'A grid of posts for The Central Park Hotel' },
+          { k: 'social/parc-estique', alt: 'Hotel Parc Estique posts shown on a phone' },
+          { k: 'social/bandish-grid', alt: 'A grid of posts for Bandish Studios’ own feed', caption: 'Bandish Studios’ own feed' },
+        ],
+      },
+    ],
+    result: 'The tracked posts and reels from the bank, supermarket and hotel work add up to over 300,000 likes and 90 million views.',
+  },
+  {
+    id: 'soma-cafe',
+    title: 'Soma Cafe',
+    kind: 'Branding',
+    discipline: 'Brand identity concept',
+    client: 'Soma Cafe',
+    concept: true,
+    year: '2025',
+    did: ['Logo and monogram', 'Signage', 'Packaging', 'Tableware'],
+    intro: 'A concept for a café: one green, from the letters over the door to the bag you leave with.',
+    summary:
+      'Concept brand identity for a café called Soma: a script wordmark, an S monogram, shopfront lettering, stationery, packaging and tableware by Tumul Thakur.',
+    seoTitle: 'Soma Cafe, a café branding concept | Tumul Thakur',
+    cover: '/covers/soma-cafe.jpg',
+    coverAlt: 'Soma Cafe shopfront in green with the script wordmark above the door',
+    hero: { k: 'soma/storefront', alt: 'Soma Cafe shopfront in green with the script wordmark and the name in Devanagari' },
+    brief: [
+      'Soma is a concept project. I set the brief myself: a café that feels like it has been on the street for years. Warm, a little formal, and not another white box with a sans-serif sign.',
+      'The identity needed to hold up on very different things: a shopfront, a paper bag, an apron and a plate. The images here are mock-ups.',
+    ],
+    chapters: [
+      {
+        title: 'Script and crest',
+        text: ['The name is a single flowing script. Beside it sits a monogram, an S with leaves growing out of it, for places where the full name won’t fit. The shopfront also carries the name in Devanagari, सोमा.'],
+        layout: 'pair',
+        pictures: [
+          { k: 'soma/wordmark', alt: 'Soma script wordmark and S monogram' },
+          { k: 'soma/construction', alt: 'Construction of the Soma wordmark and monogram' },
+          { k: 'soma/cards', alt: 'Soma Cafe business cards in green and white' },
+          { k: 'soma/envelopes', alt: 'Soma Cafe envelopes' },
+        ],
+      },
+      {
+        title: 'On the table and out the door',
+        text: ['One green does nearly everything. The monogram goes on plates and cups, and the script on the tote, the aprons and the board on the pavement.'],
+        layout: 'three',
+        pictures: [
+          { k: 'soma/plate', alt: 'Pasta on a Soma Cafe plate' },
+          { k: 'soma/tote', alt: 'Green Soma Cafe tote bag' },
+          { k: 'soma/a-frame', alt: 'Soma Cafe pavement board with a cruffin' },
+          { k: 'soma/tea', alt: 'Tea served in Soma Cafe cups' },
+          { k: 'soma/cruffin', alt: 'Cruffin in a clear bag with a Soma Cafe sticker' },
+          { k: 'soma/baker', alt: 'Baker in a green Soma Cafe apron' },
+        ],
+      },
+    ],
+    colours: [
+      { name: 'Soma green', hex: '#485F35', use: 'Nearly everything' },
+      { name: 'Cream', hex: '#FAF8F5', use: 'Paper' },
+    ],
+    type: 'A custom script for the name.',
+    result: 'A full set of pieces for a café, from the logo drawings to signage, stationery, packaging and tableware.',
   },
 ];
 
 export const getProject = (id: string) => PROJECTS.find((p) => p.id === id);
-
-export interface ExperienceItem {
-  period: string;
-  role: string;
-  company: string;
-  location: string;
-  type: string;
-  description: string;
-  keyWork: string[];
-}
-
-export const EXPERIENCES: ExperienceItem[] = [
-  {
-    period: '2024 — 2025',
-    role: 'Senior Visualiser',
-    company: 'Bandish Studios',
-    location: 'Pune, India',
-    type: 'Agency',
-    description:
-      'Designed brand identities, brand guidelines, office graphics, campaigns and social media for clients across infrastructure, real estate, banking and retail.',
-    keyWork: [
-      'Identities and brand guidelines for Sangreen Logistics, Bimacme and Siddhivinayak Precast',
-      'Launch film graphics and social campaign for Krisala × Hiranandani',
-      'Social media for Bandhan Bank and Smart Bazaar',
-    ],
-  },
-  {
-    period: '2022 — 2024',
-    role: 'Video Editor and Junior Graphic Designer',
-    company: 'House of Content',
-    location: 'Pune, India',
-    type: 'Agency',
-    description: 'Edited promotional videos, animated type and designed marketing material for consumer and technology brands.',
-    keyWork: [
-      'Edited promotional videos in Premiere Pro and After Effects',
-      'Animated reels and social templates',
-      'Designed presentations and brand assets',
-    ],
-  },
-  {
-    period: '2021 — 2022',
-    role: 'Graphic Design Intern',
-    company: 'Team Ranuver',
-    location: 'Pune, India',
-    type: 'Design studio',
-    description: 'Helped with logo concepts, layouts and print-ready stationery for commercial clients.',
-    keyWork: ['Drew wordmarks, logos and layout grids', 'Prepared print-ready files and stationery templates'],
-  },
-  {
-    period: '2020 — 2021',
-    role: 'Graphic Design Intern',
-    company: 'Paycrunch',
-    location: 'Remote, India',
-    type: 'Fintech startup',
-    description: 'Made marketing graphics and social posts for a mobile fintech app.',
-    keyWork: ['Designed in-app banners and social graphics', 'Made posts that explain financial ideas simply'],
-  },
-];
-
-export interface ServiceItem {
-  number: string;
-  title: string;
-  tagline: string;
-  description: string;
-  capabilities: string[];
-  /** Project id shown as the example for this service. */
-  associatedProject: string;
-}
-
-export const SERVICES: ServiceItem[] = [
-  {
-    number: '01',
-    title: 'BRAND IDENTITY',
-    tagline: 'A logo, colours and type that work everywhere your business shows up.',
-    description:
-      'Logos, monograms and wordmarks with the colours, typefaces and stationery to go with them, for businesses in Pune, Mumbai and beyond.',
-    capabilities: ['Logos and monograms', 'Colour and type', 'Business cards and stationery', 'Signage', 'Packaging'],
-    associatedProject: 'soma-cafe',
-  },
-  {
-    number: '02',
-    title: 'WEBSITES',
-    tagline: 'Designed and built, fast on a phone, and easy for Google to read.',
-    description:
-      'I design the site and build it, so what you approve is what goes live. Menus, services and addresses go on the page as real text that people and search engines can read.',
-    capabilities: ['Website design (UI/UX)', 'Build and launch', 'Mobile-first layouts', 'Search-ready content', 'Art direction'],
-    associatedProject: 'subculture',
-  },
-  {
-    number: '03',
-    title: 'BRAND GUIDELINES',
-    tagline: 'One rulebook your printers, agencies and team can follow.',
-    description:
-      'Brand guidelines that set clear space, colours, type and exact specs for stationery, ID cards, uniforms, vehicles and signage.',
-    capabilities: ['Brand guideline books', 'Stationery specs', 'ID cards and uniforms', 'Vehicle graphics', 'Print specs'],
-    associatedProject: 'sangreen-logistics',
-  },
-  {
-    number: '04',
-    title: 'CAMPAIGNS AND ART DIRECTION',
-    tagline: 'A launch look that carries from the film to the feed.',
-    description:
-      'Campaign looks, on-screen graphics for launch films and the social posts that go with them, for real estate and consumer brands.',
-    capabilities: ['Campaign looks', 'Film graphics', 'Launch posts and reels', 'Line illustrations', 'Storyboards'],
-    associatedProject: 'krisala-hiranandani',
-  },
-  {
-    number: '05',
-    title: 'SOCIAL MEDIA',
-    tagline: 'Posts and reels that stay on brand at daily speed.',
-    description:
-      'Post, carousel and reel templates (4:5 and 9:16) for banks, retail chains, hotels and cafés that post every day.',
-    capabilities: ['Post and carousel templates', 'Reels and stories', 'Offer and festival posts', 'Campaign kits'],
-    associatedProject: 'social-media-creatives',
-  },
-  {
-    number: '06',
-    title: 'MOTION AND VIDEO',
-    tagline: 'Explainers, reels and logo animations that make complex work clear.',
-    description:
-      'I edit and animate case-study films, promotional reels and logo animations in After Effects and Premiere Pro.',
-    capabilities: ['Explainer edits', 'Kinetic type', 'Logo animation', 'Social video'],
-    associatedProject: 'bimacme',
-  },
-];
+export const KINDS: Kind[] = ['Websites', 'Branding', 'Social and video', 'Print'];

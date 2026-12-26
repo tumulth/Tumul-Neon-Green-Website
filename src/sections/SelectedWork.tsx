@@ -1,160 +1,94 @@
 import React from 'react';
-import { Project, PROJECTS } from '../data/projects';
-import ScrollStack, { ScrollStackItem } from '../components/ScrollStack';
-import { ProjectArt } from '../components/ProjectArt';
+import { Img } from '../components/Img';
+import { getProject, type Project } from '../data/projects';
+import { Link } from '../router';
 
-interface SelectedWorkProps {
-  onOpenCaseStudy: (project: Project) => void;
-  onViewAllWork: () => void;
-}
+const pick = (ids: string[]) => ids.map((id) => getProject(id)!);
+const FEATURED = pick(['subculture', 'bimacme-website', 'mi-cocina', 'krisala-hiranandani']);
+const ALSO = pick(['tellerra-agri', 'social-media-creatives', 'mi-cocina-calendar', 'bimacme-videos']);
 
-export const SelectedWork: React.FC<SelectedWorkProps> = ({
-  onOpenCaseStudy,
-  onViewAllWork,
-}) => {
-  // Top 4 curated projects for the stacked card deck
-  const featuredProjects = PROJECTS.slice(0, 4);
+// Website pictures keep their left edge when cropped, because that is where the headline is.
+const edge = (p: Project) => (p.kind === 'Websites' && p.id !== 'subculture' ? 'object-left-top' : 'object-top');
 
-  return (
-    <section id="selected-work" className="py-24 md:py-32 px-6 md:px-12 max-w-[1440px] mx-auto">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-black/10 dark:border-white/10">
+const StackCard: React.FC<{ p: Project; i: number }> = ({ p, i }) => (
+  <li className="stack-card" style={{ '--i': i } as React.CSSProperties}>
+    <article className="group relative grid overflow-hidden rounded-3xl border border-line bg-surface lg:min-h-[min(560px,68vh)] lg:grid-cols-[5fr_7fr]">
+      <div className="order-2 flex flex-col justify-between gap-8 p-6 sm:p-9 lg:order-1 lg:p-10">
+        <p className="flex justify-between gap-4 text-sm text-muted">
+          <span>
+            {p.discipline}
+            {p.place && `, ${p.place}`}
+          </span>
+          <span className="tabular-nums">{p.year}</span>
+        </p>
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <span className="font-serif italic text-base sm:text-lg text-[#8A8A84] dark:text-[#A0A09B]">
-              / Best Projects
-            </span>
-          </div>
-          <h2 className="text-4xl sm:text-6xl md:text-7xl font-sans font-bold tracking-tight text-[#111111] dark:text-[#F5F4F0]">
-            Selected Works
-          </h2>
+          <h3 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl xl:text-5xl">
+            <Link href={`/work/${p.id}`} className="after:absolute after:inset-0">
+              {p.title}
+            </Link>
+          </h3>
+          <p className="mt-4 max-w-[44ch] text-base leading-relaxed text-muted sm:text-lg">{p.intro}</p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            onClick={onViewAllWork}
-            className="px-5 py-2.5 rounded-full bg-[#111111] dark:bg-[#C8FF00] text-[#F5F4F0] dark:text-[#111111] text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#C8FF00] hover:text-[#111111] dark:hover:bg-white transition-all shadow-sm flex items-center gap-2 group"
-            data-cursor="arrow"
-          >
-            <span>SHOW ALL WORK</span>
-            <span className="group-hover:translate-x-1 transition-transform">→</span>
-          </button>
-        </div>
+        <p className="text-sm font-bold">
+          See the project{' '}
+          <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-1.5">
+            →
+          </span>
+        </p>
       </div>
-
-      {/* React Bits <ScrollStack /> Component Integration */}
-      <div className="w-full">
-        <ScrollStack
-          useWindowScroll={true}
-          className="w-full"
-          itemDistance={70}
-          itemScale={0.035}
-          itemStackDistance={24}
-          stackPosition="15%"
-          scaleEndPosition="8%"
-          baseScale={0.9}
-          rotationAmount={0}
-          blurAmount={0}
-        >
-          {featuredProjects.map((project, index) => (
-            <ScrollStackItem
-              key={project.id}
-              itemClassName="!p-6 sm:!p-8 md:!p-10 !rounded-[28px] sm:!rounded-[36px] bg-[#FFFFFF] dark:bg-[#161614] border border-black/10 dark:border-white/10 shadow-xl hover:shadow-2xl transition-all cursor-pointer group"
-            >
-              <div
-                onClick={() => onOpenCaseStudy(project)}
-                className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-6 md:gap-8 select-none"
-              >
-                {/* Left Column: Typography, Narrative, & Details */}
-                <div className="flex-1 flex flex-col justify-between">
-                  <div>
-                    {/* Top Tagline / Spec */}
-                    <div className="flex items-center justify-between border-b border-black/10 dark:border-white/10 pb-4 mb-5">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-2 h-2 rounded-full bg-[#C8FF00]" />
-                        <span className="font-mono text-xs font-bold text-[#111111] dark:text-[#C8FF00]">
-                          /0{index + 1}
-                        </span>
-                        <span className="text-[#888] dark:text-[#666] font-mono text-xs">·</span>
-                        <span className="font-mono text-xs text-[#777] dark:text-[#AAA] uppercase tracking-wider">
-                          {project.categoryTag}
-                        </span>
-                      </div>
-                      <span className="font-mono text-xs text-[#888] dark:text-[#777]">
-                        {project.year}
-                      </span>
-                    </div>
-
-                    {/* Headline */}
-                    <h3 className="text-2xl sm:text-4xl md:text-5xl font-black font-sans uppercase tracking-tight text-[#111111] dark:text-[#F5F4F0] group-hover:text-[#111111] dark:group-hover:text-white transition-colors">
-                      <a href={`/work/${project.id}`} onClick={(e) => e.preventDefault()}>
-                        {project.title}
-                      </a>
-                    </h3>
-
-                    {/* Poetic Tagline */}
-                    <p className="mt-3 font-serif italic text-base sm:text-xl text-[#555] dark:text-[#B0B0A8] leading-relaxed max-w-xl">
-                      "{project.heroTagline}"
-                    </p>
-
-                    {/* Deliverables Tags */}
-                    <div className="mt-6 flex flex-wrap gap-2">
-                      {project.deliverables.slice(0, 3).map((item, dIndex) => (
-                        <span
-                          key={dIndex}
-                          className="px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 text-[#666] dark:text-[#BBB]"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Bottom Action Bar */}
-                  <div className="mt-8 pt-4 border-t border-black/10 dark:border-white/10 flex items-center justify-between">
-                    <span className="text-xs font-mono text-[#888] dark:text-[#777] uppercase tracking-wider">
-                      Client: {project.client}
-                    </span>
-
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenCaseStudy(project);
-                      }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] dark:bg-[#C8FF00] text-[#F5F4F0] dark:text-[#111111] text-xs font-mono font-bold uppercase tracking-wider group-hover:scale-105 transition-transform"
-                      data-cursor="view"
-                    >
-                      <span>VIEW CASE STUDY</span>
-                      <span>↗</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Right Column: Visual Preview Container */}
-                <div className="w-full lg:w-[46%] rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 shadow-md bg-white dark:bg-[#10100E] shrink-0">
-                  <ProjectArt
-                    projectId={project.id}
-                    className="w-full h-[240px] sm:h-[300px] md:h-[340px]"
-                    variant="card"
-                  />
-                </div>
-              </div>
-            </ScrollStackItem>
-          ))}
-        </ScrollStack>
+      <div className="order-1 aspect-[16/10] overflow-hidden lg:order-2 lg:aspect-auto">
+        <Img
+          k={(p.card ?? p.hero).k}
+          alt={(p.card ?? p.hero).alt}
+          sizes="(min-width: 1024px) 56vw, 92vw"
+          className={`h-full w-full object-cover ${edge(p)}`}
+        />
       </div>
+    </article>
+  </li>
+);
 
-      {/* Bottom Action: Navigate to Full Archive */}
-      <div className="mt-14 text-center">
-        <button
-          onClick={onViewAllWork}
-          className="px-8 py-4 rounded-full bg-[#111111] dark:bg-[#C8FF00] text-[#F5F4F0] dark:text-[#111111] font-mono text-xs font-bold uppercase tracking-widest hover:bg-[#C8FF00] hover:text-[#111111] dark:hover:bg-white transition-all shadow-md inline-flex items-center gap-3 group"
-          data-cursor="arrow"
-        >
-          <span>EXPLORE ALL PROJECTS</span>
-          <span className="group-hover:translate-x-1 transition-transform">→</span>
-        </button>
-      </div>
-    </section>
-  );
-};
+export const ProjectTile: React.FC<{ p: Project; level?: 'h2' | 'h3' }> = ({ p, level: H = 'h3' }) => (
+  <article className="group relative">
+    <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-line">
+      <Img
+        k={(p.card ?? p.hero).k}
+        alt={(p.card ?? p.hero).alt}
+        sizes="(min-width: 768px) 46vw, 92vw"
+        className={`h-full w-full object-cover ${edge(p)} transition-transform duration-700 ease-out group-hover:scale-[1.02]`}
+      />
+    </div>
+    <div className="mt-5 flex items-baseline justify-between gap-4">
+      <H className="text-2xl font-bold tracking-[-0.02em]">
+        <Link href={`/work/${p.id}`} className="after:absolute after:inset-0">
+          {p.title}
+        </Link>
+      </H>
+      <span className="shrink-0 text-sm text-muted">
+        {p.discipline}, <span className="tabular-nums">{p.year}</span>
+      </span>
+    </div>
+    <p className="mt-2 max-w-[56ch] text-muted">{p.intro}</p>
+  </article>
+);
+
+export const SelectedWork: React.FC = () => (
+  <section id="selected-work" className="wrap py-24 md:py-32">
+    <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end md:mb-14">
+      <h2 className="heading">Selected work</h2>
+      <Link href="/work" className="btn self-start sm:self-auto">
+        Show all work <span aria-hidden="true">→</span>
+      </Link>
+    </div>
+    <ol className="grid gap-6 lg:gap-10">
+      {FEATURED.map((p, i) => (
+        <StackCard key={p.id} p={p} i={i} />
+      ))}
+    </ol>
+    <div className="mt-16 grid gap-12 md:mt-24 md:grid-cols-2 md:gap-8">
+      {ALSO.map((p) => (
+        <ProjectTile key={p.id} p={p} />
+      ))}
+    </div>
+  </section>
+);

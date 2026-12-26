@@ -1,240 +1,174 @@
-'use client';
-
-import { Renderer, Program, Mesh, Color, Triangle } from 'ogl';
 import React, { useEffect, useRef } from 'react';
-import './Aurora.css';
+import { useTheme } from '../context/ThemeContext';
+
+// The soft moving light behind the hero. It is drawn at a third of the screen's resolution
+// (it is a blur, nobody can tell), at 30 frames a second, and only while the hero is on screen.
+// It drifts by itself and hangs lower where the mouse is. It keeps drifting when the computer asks
+// for reduced motion, because it is slow, has no edges and carries nothing you need to read.
 
 const VERT = `#version 300 es
-in vec2 position;
-void main() {
-  gl_Position = vec4(position, 0.0, 1.0);
-}
-`;
+in vec2 p;
+void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 
 const FRAG = `#version 300 es
-precision highp float;
-
-uniform float uTime;
-uniform float uAmplitude;
-uniform vec3 uColorStops[3];
-uniform vec2 uResolution;
+precision mediump float;
+uniform highp float uTime;
+uniform vec2 uSize;
 uniform float uBlend;
-uniform float uLightMode;
+uniform float uLight;
+uniform vec3 uMouse;
+out vec4 outColor;
 
-out vec4 fragColor;
+vec3 permute(highp vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
 
-vec3 permute(vec3 x) {
-  return mod(((x * 34.0) + 1.0) * x, 289.0);
-}
-
-float snoise(vec2 v){
-  const vec4 C = vec4(
-      0.211324865405187, 0.366025403784439,
-      -0.577350269189626, 0.024390243902439
-  );
-  vec2 i  = floor(v + dot(v, C.yy));
-  vec2 x0 = v - i + dot(i, C.xx);
+float snoise(highp vec2 v) {
+  const highp vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+  highp vec2 i = floor(v + dot(v, C.yy));
+  highp vec2 x0 = v - i + dot(i, C.xx);
   vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-  vec4 x12 = x0.xyxy + C.xxzz;
+  highp vec4 x12 = x0.xyxy + C.xxzz;
   x12.xy -= i1;
   i = mod(i, 289.0);
-
-  vec3 p = permute(
-      permute(i.y + vec3(0.0, i1.y, 1.0))
-    + i.x + vec3(0.0, i1.x, 1.0)
-  );
-
-  vec3 m = max(
-      0.5 - vec3(
-          dot(x0, x0),
-          dot(x12.xy, x12.xy),
-          dot(x12.zw, x12.zw)
-      ), 
-      0.0
-  );
+  highp vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
   m = m * m;
   m = m * m;
-
-  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  highp vec3 x = 2.0 * fract(p * C.www) - 1.0;
   vec3 h = abs(x) - 0.5;
   vec3 ox = floor(x + 0.5);
   vec3 a0 = x - ox;
-  m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
-
+  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
   vec3 g;
-  g.x  = a0.x  * x0.x  + h.x  * x0.y;
+  g.x = a0.x * x0.x + h.x * x0.y;
   g.yz = a0.yz * x12.xz + h.yz * x12.yw;
   return 130.0 * dot(m, g);
 }
 
-struct ColorStop {
-  vec3 color;
-  float position;
-};
-
-#define COLOR_RAMP(colors, factor, finalColor) {              \
-  int index = 0;                                            \
-  for (int i = 0; i < 2; i++) {                               \
-     ColorStop currentColor = colors[i];                    \
-     bool isInBetween = currentColor.position <= factor;    \
-     index = int(mix(float(index), float(i), float(isInBetween))); \
-  }                                                         \
-  ColorStop currentColor = colors[index];                   \
-  ColorStop nextColor = colors[index + 1];                  \
-  float range = nextColor.position - currentColor.position; \
-  float lerpFactor = (factor - currentColor.position) / range; \
-  finalColor = mix(currentColor.color, nextColor.color, lerpFactor); \
-}
-
 void main() {
-  vec2 uv = gl_FragCoord.xy / uResolution;
-  
-  ColorStop colors[3];
-  colors[0] = ColorStop(uColorStops[0], 0.0);
-  colors[1] = ColorStop(uColorStops[1], 0.5);
-  colors[2] = ColorStop(uColorStops[2], 1.0);
-  
-  vec3 rampColor;
-  COLOR_RAMP(colors, uv.x, rampColor);
-  
-  float height = snoise(vec2(uv.x * 2.0 + uTime * 0.1, uTime * 0.25)) * 0.5 * uAmplitude;
-  height = exp(height);
-  height = (uv.y * 2.0 - height + 0.2);
-  float intensity = 0.6 * height;
-  
-  float midPoint = 0.20;
-  float auroraAlpha = smoothstep(midPoint - uBlend * 0.5, midPoint + uBlend * 0.5, intensity);
-  
-  vec3 auroraColor = intensity * rampColor;
-  
-  if (uLightMode > 0.5) {
-    float energy = clamp(max(intensity, 0.0), 0.0, 1.0);
-    float coverage = clamp(auroraAlpha * (0.55 + 0.45 * energy), 0.0, 0.86);
-    vec3 chroma = pow(clamp(rampColor, 0.0, 1.0), vec3(1.2));
-    float chromaPeak = max(chroma.r, max(chroma.g, chroma.b));
-    chroma /= max(chromaPeak, 0.0001);
-    fragColor = vec4(mix(vec3(1.0), chroma, min(coverage * 1.08, 0.94)), 1.0);
+  vec2 uv = gl_FragCoord.xy / uSize;
+  vec3 lime = vec3(0.784, 1.0, 0.0);
+  vec3 orange = vec3(1.0, 0.584, 0.0);
+  float middle = 0.5 + 0.28 * sin(uTime * 0.21);
+  float away = (uv.x - middle) * 3.1;
+  vec3 ramp = mix(lime, orange, exp(-away * away));
+  float wave = snoise(vec2(uv.x * 2.0 + uTime * 0.12, uTime * 0.25)) * 0.55 + snoise(vec2(uv.x * 4.5 - uTime * 0.2, uTime * 0.32 + 7.0)) * 0.16;
+  float near = (uv.x - uMouse.x) * 3.2;
+  wave -= uMouse.z * (0.25 + 0.55 * (1.0 - uMouse.y)) * exp(-near * near);
+  float height = exp(wave);
+  float intensity = 0.6 * (uv.y * 2.0 - height + 0.2);
+  float alpha = smoothstep(0.2 - uBlend * 0.5, 0.2 + uBlend * 0.5, intensity);
+  if (uLight > 0.5) {
+    float coverage = clamp(alpha * (0.55 + 0.45 * clamp(intensity, 0.0, 1.0)), 0.0, 0.86);
+    outColor = vec4(mix(vec3(1.0), pow(ramp, vec3(1.2)), min(coverage * 1.08, 0.94)), 1.0);
   } else {
-    fragColor = vec4(auroraColor * auroraAlpha, auroraAlpha);
+    outColor = vec4(intensity * ramp * alpha, alpha);
   }
-}
-`;
+}`;
 
-export interface AuroraProps {
-  colorStops?: [string, string, string] | string[];
-  amplitude?: number;
-  blend?: number;
-  speed?: number;
-  time?: number;
-  lightMode?: boolean;
-  className?: string;
-}
-
-export const Aurora: React.FC<AuroraProps> = (props) => {
-  const {
-    colorStops = ['#5227FF', '#7cff67', '#5227FF'],
-    amplitude = 1.0,
-    blend = 0.5,
-    lightMode = false,
-    className = '',
-  } = props;
-
-  const propsRef = useRef(props);
-  propsRef.current = props;
-
-  const ctnDom = useRef<HTMLDivElement>(null);
+export const Aurora: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  const redraw = useRef<() => void>(() => {});
+  themeRef.current = theme;
 
   useEffect(() => {
-    const ctn = ctnDom.current;
-    if (!ctn) return;
+    const canvas = ref.current!;
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
+    if (!gl) return;
 
-    const renderer = new Renderer({
-      alpha: true,
-      premultipliedAlpha: true,
-      antialias: true,
-    });
-    const gl = renderer.gl;
-    gl.clearColor(0, 0, 0, 0);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.canvas.style.backgroundColor = 'transparent';
-    gl.canvas.style.width = '100%';
-    gl.canvas.style.height = '100%';
-    gl.canvas.style.display = 'block';
-    gl.canvas.style.position = 'absolute';
-    gl.canvas.style.top = '0';
-    gl.canvas.style.left = '0';
-    gl.canvas.style.pointerEvents = 'none';
-
-    let program: Program;
-
-    function resize() {
-      if (!ctn) return;
-      const width = ctn.offsetWidth || window.innerWidth || 1;
-      const height = ctn.offsetHeight || window.innerHeight || 1;
-      renderer.setSize(width, height);
-      if (program) {
-        program.uniforms.uResolution.value = [width, height];
-      }
-    }
-    window.addEventListener('resize', resize);
-
-    const geometry = new Triangle(gl);
-    if ((geometry.attributes as Record<string, unknown>).uv) {
-      delete (geometry.attributes as Record<string, unknown>).uv;
-    }
-
-    const colorStopsArray = colorStops.slice(0, 3).map((hex) => {
-      const c = new Color(hex);
-      return [c.r, c.g, c.b];
-    });
-
-    program = new Program(gl, {
-      vertex: VERT,
-      fragment: FRAG,
-      uniforms: {
-        uTime: { value: 0 },
-        uAmplitude: { value: amplitude },
-        uColorStops: { value: colorStopsArray },
-        uResolution: { value: [ctn.offsetWidth || 1, ctn.offsetHeight || 1] },
-        uBlend: { value: blend },
-        uLightMode: { value: lightMode ? 1 : 0 },
-      },
-    });
-
-    const mesh = new Mesh(gl, { geometry, program });
-    ctn.appendChild(gl.canvas);
-
-    let animateId = 0;
-    const update = (t: number) => {
-      animateId = requestAnimationFrame(update);
-      const { time = t * 0.01, speed = 1.0 } = propsRef.current;
-      program.uniforms.uTime.value = time * speed * 0.1;
-      program.uniforms.uAmplitude.value = propsRef.current.amplitude ?? 1.0;
-      program.uniforms.uBlend.value = propsRef.current.blend ?? blend;
-      program.uniforms.uLightMode.value = (propsRef.current.lightMode ?? lightMode) ? 1 : 0;
-      const stops = propsRef.current.colorStops ?? colorStops;
-      program.uniforms.uColorStops.value = stops.slice(0, 3).map((hex) => {
-        const c = new Color(hex);
-        return [c.r, c.g, c.b];
-      });
-      renderer.render({ scene: mesh });
+    const shader = (type: number, source: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, source);
+      gl.compileShader(s);
+      return s;
     };
-    animateId = requestAnimationFrame(update);
+    const program = gl.createProgram()!;
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(program, 'p');
+    gl.enableVertexAttribArray(p);
+    gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+    const [uTime, uSize, uBlend, uLight, uMouse] = ['uTime', 'uSize', 'uBlend', 'uLight', 'uMouse'].map((n) => gl.getUniformLocation(program, n));
 
-    resize();
+    let clock = 20;
+    // Where the mouse is (0 to 1, from the bottom left) and how strongly it pulls. `at` follows `goal`.
+    const at = { x: 0.5, y: 0.5, pull: 0 };
+    const goal = { x: 0.5, y: 0.5, pull: 0 };
+    const draw = () => {
+      const light = themeRef.current === 'light';
+      gl.uniform1f(uTime, clock);
+      gl.uniform2f(uSize, canvas.width, canvas.height);
+      gl.uniform1f(uBlend, light ? 0.85 : 0.7);
+      gl.uniform1f(uLight, light ? 1 : 0);
+      gl.uniform3f(uMouse, at.x, at.y, at.pull);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    redraw.current = draw;
+
+    let frame = 0;
+    let last = 0;
+    const tick = (t: number) => {
+      frame = requestAnimationFrame(tick);
+      if (t - last < 32) return;
+      clock += Math.min(t - last, 100) * 0.0021;
+      at.x += (goal.x - at.x) * 0.09;
+      at.y += (goal.y - at.y) * 0.09;
+      at.pull += (goal.pull - at.pull) * 0.06;
+      last = t;
+      draw();
+    };
+    let onScreen = true;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      if (onScreen && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+
+    const size = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      canvas.width = Math.max(1, Math.round(width * 0.3));
+      canvas.height = Math.max(1, Math.round(height * 0.3));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      draw();
+    });
+    size.observe(canvas);
+    const seen = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    });
+    seen.observe(canvas);
+    document.addEventListener('visibilitychange', update);
+    const area = canvas.parentElement!;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      goal.x = e.clientX / window.innerWidth;
+      goal.y = 1 - e.clientY / window.innerHeight;
+      goal.pull = 1;
+    };
+    const leave = () => {
+      goal.pull = 0;
+    };
+    area.addEventListener('pointermove', move, { passive: true });
+    area.addEventListener('pointerleave', leave);
 
     return () => {
-      cancelAnimationFrame(animateId);
-      window.removeEventListener('resize', resize);
-      if (ctn && gl.canvas.parentNode === ctn) {
-        ctn.removeChild(gl.canvas);
-      }
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      cancelAnimationFrame(frame);
+      size.disconnect();
+      seen.disconnect();
+      document.removeEventListener('visibilitychange', update);
+      area.removeEventListener('pointermove', move);
+      area.removeEventListener('pointerleave', leave);
+      redraw.current = () => {};
     };
-  }, [amplitude, blend, lightMode, colorStops]);
+  }, []);
 
-  return <div ref={ctnDom} className={`aurora-container ${className}`} />;
+  useEffect(() => redraw.current(), [theme]);
+
+  return <canvas ref={ref} aria-hidden="true" className={`block h-full w-full ${className}`} />;
 };
-
-export default Aurora;

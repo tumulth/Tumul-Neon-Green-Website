@@ -3,17 +3,19 @@
 
 export const SITE = {
   // The live address. Change this one line when a custom domain is connected in Vercel.
-  url: 'https://tumul-neon-green-website.vercel.app',
+  url: 'https://tumul-website.vercel.app',
   name: 'Tumul Thakur',
-  jobTitle: 'Brand identity and website designer',
-  title: 'Tumul Thakur — Brand & Website Designer in Pune',
+  jobTitle: 'Brand and website designer',
+  title: 'Tumul Thakur | Brand & Website Designer in Pune',
   description:
-    'Tumul Thakur is a brand identity and website designer in Pune. Logos, brand guidelines, websites and campaigns for companies in Pune, Mumbai and beyond.',
-  email: 'tumul41@gmail.com',
+    'Tumul Thakur is a brand and website designer in Pune. Logos, brand guidelines, websites, social media and video for cafés, restaurants, builders and engineers.',
+  /** One paragraph for search engines and AI assistants. */
+  about:
+    'Tumul Thakur is a brand and website designer based in Pune, India. He designs logos, brand guidelines, websites, social media, video and print for clients including Bimacme, Subculture, Mi Cocina, Krisala Developers with Hiranandani Communities, and Bandhan Bank.',
+  email: 'tumul.design@gmail.com',
   city: 'Pune',
   region: 'Maharashtra',
   country: 'India',
-  since: 2020,
   portrait: '/tumul-thakur-designer-pune.jpg',
   ogImage: '/og.jpg',
   socials: [
@@ -24,50 +26,56 @@ export const SITE = {
 };
 
 export interface Service {
+  id: string;
   name: string;
+  text: string;
   includes: string;
-  examples: { label: string; projectId: string }[];
+  /** The project shown as the example. */
+  project: string;
 }
 
 export const SERVICES: Service[] = [
   {
+    id: 'brand-identity',
     name: 'Brand identity',
-    includes: 'Logo, colours, type, stationery',
-    examples: [
-      { label: 'Soma Cafe', projectId: 'soma-cafe' },
-      { label: 'Bimacme', projectId: 'bimacme' },
-    ],
+    text: 'The logo and everything that has to match it. For a new company, or one that has outgrown the logo it started with.',
+    includes: 'Logo, colours, typefaces, stationery, ID cards',
+    project: 'bimacme',
   },
   {
+    id: 'brand-guidelines',
     name: 'Brand guidelines',
-    includes: 'Rules your printers and team can follow',
-    examples: [{ label: 'Sangreen Logistics', projectId: 'sangreen-logistics' }],
+    text: 'A rulebook with real measurements, so a printer or a new hire gets it right without asking you.',
+    includes: 'Logo rules, sizes, colour values, templates',
+    project: 'tellerra-agri',
   },
   {
+    id: 'websites',
     name: 'Websites',
-    includes: 'Designed, built, ready for search',
-    examples: [
-      { label: 'Subculture', projectId: 'subculture' },
-      { label: 'Mi Cocina', projectId: 'mi-cocina' },
-    ],
+    text: 'I design the site and build it, so what you approve is what goes live. Made to be read on a phone and found on Google.',
+    includes: 'Design, build, launch, search setup',
+    project: 'subculture',
   },
   {
-    name: 'Campaigns and social',
-    includes: 'Launch looks, posts and reel templates',
-    examples: [
-      { label: 'Krisala × Hiranandani', projectId: 'krisala-hiranandani' },
-      { label: 'Smart Bazaar', projectId: 'social-media-creatives' },
-    ],
+    id: 'social-media',
+    name: 'Social media',
+    text: 'Posts and reels with a set of layouts behind them, so the feed looks like one brand and the next post is quick to make.',
+    includes: 'Campaigns, posts, carousels, templates',
+    project: 'social-media-creatives',
   },
   {
-    name: 'Motion and video',
-    includes: 'Explainers, reels and logo animation',
-    examples: [{ label: 'Bimacme films', projectId: 'bimacme' }],
+    id: 'video',
+    name: 'Video and motion',
+    text: 'I edit talking-head footage and draw what the speaker is explaining, next to them, while they explain it.',
+    includes: 'Editing, captions, motion graphics, logo animation',
+    project: 'bimacme-videos',
   },
   {
-    name: 'Print and spaces',
-    includes: 'Signage, office walls, stands, packaging',
-    examples: [{ label: 'Sangreen Renewables', projectId: 'sangreen-future-renewables' }],
+    id: 'print',
+    name: 'Print',
+    text: 'Calendars, brochures, folders and office walls, handed over as files the printer can use as they are.',
+    includes: 'Artwork, layouts, print-ready files',
+    project: 'mi-cocina-calendar',
   },
 ];
 
@@ -91,12 +99,6 @@ export const TESTIMONIALS: Testimonial[] = [
     work: 'Creative direction',
   },
   {
-    quote:
-      'Working with Tumul was smooth and easy. He understood the vision and put together work that felt thoughtful and well executed.',
-    author: 'Nikhil Kapahi',
-    work: 'Client',
-  },
-  {
     quote: 'Loved the creativity and attention to detail. The designs feel on brand and give us a much stronger visual presence.',
     author: 'Burgyard',
     work: 'Visual design',
@@ -113,6 +115,12 @@ export const TESTIMONIALS: Testimonial[] = [
     author: 'Masala Chai with Rahul Mahajan',
     work: 'Visual concepts',
   },
+  {
+    quote:
+      'Working with Tumul was smooth and easy. He understood the vision and put together work that felt thoughtful and well executed.',
+    author: 'Nikhil Kapahi',
+    work: 'Video',
+  },
 ];
 
 export interface Job {
@@ -121,16 +129,23 @@ export interface Job {
   years: string;
 }
 
+// Dates and titles match the CV.
 export const EXPERIENCE: Job[] = [
-  { role: 'Freelance brand and web designer', company: 'Independent, Pune', years: '2025 – now' },
-  { role: 'Senior Visualiser', company: 'Bandish Studios, Pune', years: '2024 – 2025' },
-  { role: 'Video Editor and Junior Graphic Designer', company: 'House of Content, Pune', years: '2022 – 2024' },
-  { role: 'Graphic Design Intern', company: 'Team Ranuver, Pune', years: '2021 – 2022' },
-  { role: 'Graphic Design Intern', company: 'Paycrunch, remote', years: '2020 – 2021' },
+  { role: 'Freelance visual designer and editor', company: 'Pune', years: 'Sept 2025 to now' },
+  { role: 'Senior Visualizer', company: 'Bandish Studios, Pune', years: 'Mar 2024 to Aug 2025' },
+  { role: 'Video Editor and Jr. Graphic Designer', company: 'House of Content, Pune', years: 'Jan 2023 to Jan 2024' },
+  { role: 'Graphic Design Intern', company: 'Team Ranuver, Mumbai', years: 'Mar to Aug 2022' },
+  { role: 'Graphic Design Intern', company: 'Paycrunch, Bangalore', years: 'Oct 2021 to Mar 2022' },
 ];
+
+export const EDUCATION: Job = { role: 'B.Des, Visual Communication', company: 'MIT World Peace University, Pune', years: '2019 to 2023' };
+
+export const AWARD = 'Top 10 finalist, National Green Hydrogen Mission logo contest, Government of India, 2025';
 
 export const CLIENTS: string[] = [
   'Bimacme',
+  'Subculture',
+  'Mi Cocina',
   'Krisala Developers',
   'Hiranandani Communities',
   'Bandhan Bank',
@@ -139,14 +154,11 @@ export const CLIENTS: string[] = [
   'Sangreen Logistics',
   'Sangreen Future Renewables',
   'Siddhivinayak Precast',
-  'Subculture',
-  'Mi Cocina',
+  'Tellerra Agri',
   'Butta Burger',
   'Burgyard',
   'Buyers Match',
 ];
-
-export const TOOLS = 'Figma, Illustrator, Photoshop, After Effects, Premiere Pro';
 
 export interface Faq {
   q: string;
@@ -155,43 +167,31 @@ export interface Faq {
 
 export const FAQS: Faq[] = [
   {
-    q: 'Who is Tumul Thakur?',
-    a: 'Tumul Thakur is a brand identity and website designer based in Pune, Maharashtra. Since 2020 he has designed logos, brand guidelines, websites, social campaigns and video for clients including Bimacme, Krisala Developers with Hiranandani Communities, Bandhan Bank and Smart Bazaar.',
-  },
-  {
-    q: 'Are you looking for a brand designer in Pune?',
-    a: 'Then we should talk. I work from Pune and have designed for cafés in Aundh and Baner, a township in Hinjawadi and engineering firms across the city. Meeting in person is easy, and so is working entirely online.',
-  },
-  {
-    q: 'Do you work with clients in Mumbai?',
-    a: 'Yes. Most of my work happens over calls and shared files, so a client in Mumbai is no different from one in Pune. I have worked on campaigns for Mumbai brands such as Hiranandani Communities and Smart Bazaar.',
-  },
-  {
-    q: 'Do you work with companies outside India?',
-    a: 'Yes. Bimacme sells to contractors in the UK, and its website and identity were made for that audience. I work in IST, which overlaps with the UK working day every afternoon.',
-  },
-  {
-    q: 'What does a brand identity include?',
-    a: 'Usually a logo and its versions, colours, typefaces, stationery and a short guide to using them. Larger companies add a full brand guidelines book; the one for Sangreen Logistics runs to 26 sections.',
-  },
-  {
-    q: 'Do you design and build websites?',
-    a: 'Yes. I design the site and build it, so what you approve is what goes live. Subculture, Mi Cocina and Bimacme were all designed and built by me in 2026, with their menus, services and addresses as real text that search engines can read.',
+    q: 'How much does it cost?',
+    a: 'It depends on what you need. After a short call I send a fixed price and a timeline in writing, before any work starts.',
   },
   {
     q: 'How long does a project take?',
     a: 'A brand identity usually takes four to six weeks. A website takes three to five weeks once the content is ready. Brand guidelines add two to four weeks to an identity.',
   },
   {
-    q: 'How much does it cost?',
-    a: 'It depends on what you need. After a short call I send a fixed price and a timeline in writing, before any work starts.',
+    q: 'What do I get with a brand identity?',
+    a: 'Usually a logo and its versions, colours, typefaces, stationery and a short guide to using them. Bigger companies add a full guidelines book. The one for Sangreen Logistics has 26 sections.',
   },
   {
-    q: 'Are you open to full-time roles?',
-    a: 'Yes. I am open to full-time brand, visual and web design roles at studios, agencies and in-house teams in Pune or Mumbai, and to remote roles. My CV is available on request.',
+    q: 'Do you build the website too?',
+    a: 'Yes. I design it and build it. Subculture, Mi Cocina and Bimacme were all designed and built by me in 2026, with their menus, services and addresses as real text that Google can read.',
+  },
+  {
+    q: 'Can you handle our videos and posts as well?',
+    a: 'Yes. For Bimacme I made the identity, then the website, and I edit their LinkedIn videos. It helps when one person knows how all of it should look.',
+  },
+  {
+    q: 'Do we have to be in Pune?',
+    a: 'No. If you’re in Pune we can meet. Otherwise it works over calls and shared files. Bimacme sells to contractors in the UK, and its website and videos were made for them.',
   },
   {
     q: 'Which tools do you use?',
-    a: `${TOOLS}. Websites are designed first and then built, with performance and search in mind.`,
+    a: 'Figma, Illustrator, Photoshop and InDesign for design. After Effects and Premiere Pro for video.',
   },
 ];

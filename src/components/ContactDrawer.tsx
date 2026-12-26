@@ -1,275 +1,136 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { SERVICES, SITE } from '../data/site';
 
-interface ContactDrawerProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+const WHEN = ['As soon as possible', 'In the next month or two', 'Later, just exploring'];
+const field =
+  'mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted focus:border-ink focus:outline-none';
 
-export const ContactDrawer: React.FC<ContactDrawerProps> = ({ isOpen, onClose }) => {
-  const [selectedServices, setSelectedServices] = useState<string[]>(['Brand Identity']);
-  const [timeline, setTimeline] = useState('Q2 2026');
-  const [budget, setBudget] = useState('$5k – $15k');
+/** The contact panel. A native <dialog>, so focus, Escape and the page behind it are handled by the browser. */
+export const ContactDrawer: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [needs, setNeeds] = useState<string[]>([]);
+  const [when, setWhen] = useState(WHEN[1]);
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [budget, setBudget] = useState('');
   const [brief, setBrief] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const availableServices = [
-    'Brand Identity',
-    'Visual Systems',
-    'Digital Design',
-    'Art Direction',
-    'Social & Editorial',
-    'Motion Design'
-  ];
+  useEffect(() => {
+    const d = ref.current!;
+    if (isOpen && !d.open) d.showModal();
+    if (!isOpen && d.open) d.close();
+  }, [isOpen]);
 
-  const handleToggleService = (service: string) => {
-    setSelectedServices(prev =>
-      prev.includes(service) ? prev.filter(s => s !== service) : [...prev, service]
-    );
+  const copy = () => {
+    navigator.clipboard?.writeText(SITE.email).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    });
   };
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText('tumul41@gmail.com');
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
-  };
-
-  // There is no form backend: open the visitor's mail app with the brief filled in, so nothing is lost.
-  const handleSubmit = (e: React.FormEvent) => {
+  // There is no server behind this form: it opens the visitor's mail app with everything filled in.
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = `${selectedServices.join(' + ') || 'Project'} enquiry${name ? ` from ${name}` : ''}`;
+    const subject = `${needs.join(' + ') || 'Project'} enquiry from ${name}`;
     const body = [
       'Hi Tumul,',
       '',
-      `Services: ${selectedServices.join(', ') || 'Not sure yet'}`,
-      `Timeline: ${timeline}`,
-      `Budget: ${budget}`,
+      brief,
       '',
-      brief || 'About the project:',
+      `What I need: ${needs.join(', ') || 'Not sure yet'}`,
+      `When: ${when}`,
+      ...(budget ? [`Budget: ${budget}`] : []),
       '',
-      name ? `— ${name}${email ? ` (${email})` : ''}` : '',
+      name,
     ].join('\n');
-    window.location.href = `mailto:tumul41@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSubmitted(true);
-  };
-
-  if (!isOpen) return null;
-
-  const handleDrawerWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.stopPropagation();
+    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSent(true);
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[110] flex justify-end bg-black/75 backdrop-blur-sm animate-in fade-in duration-300"
-      onClick={onClose}
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
+      aria-labelledby="contact-title"
+      className="drawer m-0 ml-auto h-dvh max-h-none w-full max-w-xl overscroll-contain bg-paper text-ink"
     >
-      <div
-        data-lenis-prevent="true"
-        onWheel={handleDrawerWheel}
-        className="relative w-full max-w-2xl bg-[#F5F4F0] dark:bg-[#121210] text-[#111111] dark:text-[#F5F4F0] h-full overflow-y-auto shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 overscroll-contain transition-colors duration-300"
-        style={{
-          WebkitOverflowScrolling: 'touch',
-          overscrollBehavior: 'contain',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="sticky top-0 z-20 bg-[#F5F4F0]/95 dark:bg-[#121210]/95 backdrop-blur-md border-b border-[#111111]/10 dark:border-white/10 px-6 md:px-10 py-5 flex items-center justify-between">
-          <div>
-            <span className="font-mono text-[10px] tracking-widest text-[#8A8A84] dark:text-[#888] uppercase block">
-              INITIATE COLLABORATION
-            </span>
-            <span className="text-lg font-bold uppercase tracking-tight text-[#111111] dark:text-[#F5F4F0]">
-              Start a Conversation
-            </span>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-9 h-9 rounded-full border border-[#111111]/20 dark:border-white/20 flex items-center justify-center text-[#111111] dark:text-[#F5F4F0] hover:bg-[#111111] dark:hover:bg-[#C8FF00] hover:text-white dark:hover:text-black transition-colors"
-            data-cursor="arrow"
-            aria-label="Close"
-          >
+      <div className="flex min-h-full flex-col gap-8 p-6 sm:p-10">
+        <div className="flex items-start justify-between gap-6">
+          <h2 id="contact-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Tell me what you’re making
+          </h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line text-lg hover:border-ink">
             ✕
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 md:p-10 flex flex-col gap-8 flex-1">
-          {/* Quick Direct Email Pill */}
-          <div className="bg-[#EAE8E2] dark:bg-[#1A1A18] p-6 border border-[#111111]/10 dark:border-white/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <span className="font-mono text-xs text-[#8A8A84] dark:text-[#888] block mb-1">
-                DIRECT INBOX
-              </span>
-              <span className="font-mono text-sm sm:text-base font-bold text-[#111111] dark:text-[#F5F4F0]">
-                tumul41@gmail.com
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleCopyEmail}
-                className="px-3.5 py-2 text-xs font-mono font-medium border border-[#111111] dark:border-white/30 bg-white dark:bg-[#242420] text-[#111] dark:text-[#F5F4F0] hover:bg-[#111111] dark:hover:bg-[#C8FF00] hover:text-white dark:hover:text-black transition-colors"
-                data-cursor="arrow"
-              >
-                {copiedEmail ? 'COPIED ✓' : 'COPY EMAIL'}
-              </button>
-              <a
-                href="mailto:tumul41@gmail.com?subject=Project%20Inquiry%20via%20Portfolio"
-                className="px-3.5 py-2 text-xs font-mono font-medium bg-[#111111] dark:bg-[#C8FF00] text-white dark:text-black hover:bg-[#C8FF00] hover:text-[#111111] dark:hover:bg-white transition-colors"
-                data-cursor="arrow"
-              >
-                MAILTO ↗
-              </a>
-            </div>
-          </div>
-
-          {submitted ? (
-            <div className="p-10 text-center bg-white dark:bg-[#1A1A18] border border-[#111111]/10 dark:border-white/10 my-auto flex flex-col items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-[#C8FF00] text-black flex items-center justify-center text-xl font-bold">
-                ✓
-              </div>
-              <h3 className="text-2xl font-serif text-[#111111] dark:text-[#F5F4F0]">Email ready</h3>
-              <p className="text-sm text-[#8A8A84] dark:text-[#AAA] max-w-md">
-                Thank you, {name || 'collaborator'}. Your mail app should have opened with the brief filled in. Send it from there, or write to tumul41@gmail.com directly.
-              </p>
-              <button
-                onClick={() => setSubmitted(false)}
-                className="mt-4 px-6 py-2.5 text-xs font-mono font-bold uppercase bg-[#111111] dark:bg-[#C8FF00] text-white dark:text-black hover:bg-[#C8FF00] hover:text-[#111111] dark:hover:bg-white"
-              >
-                EDIT PARAMETERS
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-              {/* Service Selection */}
-              <div>
-                <label className="block text-xs font-mono uppercase tracking-widest text-[#8A8A84] dark:text-[#888] mb-3">
-                  01 / WHAT CAN WE BUILD TOGETHER?
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {availableServices.map((service) => {
-                    const isSelected = selectedServices.includes(service);
-                    return (
-                      <button
-                        type="button"
-                        key={service}
-                        onClick={() => handleToggleService(service)}
-                        className={`px-3.5 py-2 text-xs font-mono transition-all border ${
-                          isSelected
-                            ? 'bg-[#111111] dark:bg-[#C8FF00] text-[#F5F4F0] dark:text-black border-[#111111] dark:border-[#C8FF00] font-bold'
-                            : 'bg-white dark:bg-[#1E1E1C] text-[#111111] dark:text-[#F5F4F0] border-[#111111]/15 dark:border-white/15 hover:border-[#111111] dark:hover:border-[#C8FF00]'
-                        }`}
-                      >
-                        {service} {isSelected && '✓'}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Timeline & Budget Range */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-mono uppercase tracking-widest text-[#8A8A84] dark:text-[#888] mb-2">
-                    02 / TIMELINE
-                  </label>
-                  <select
-                    value={timeline}
-                    onChange={(e) => setTimeline(e.target.value)}
-                    className="w-full bg-white dark:bg-[#1E1E1C] border border-[#111111]/20 dark:border-white/20 px-3 py-2.5 text-xs font-mono text-[#111111] dark:text-[#F5F4F0] focus:outline-none focus:border-[#C8FF00]"
-                  >
-                    <option value="Immediate (This Month)">Immediate (This Month)</option>
-                    <option value="Q2 2026">Q2 2026</option>
-                    <option value="Q3 2026">Q3 2026</option>
-                    <option value="Exploratory / Later">Exploratory / Later</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono uppercase tracking-widest text-[#8A8A84] dark:text-[#888] mb-2">
-                    03 / ESTIMATED BUDGET
-                  </label>
-                  <select
-                    value={budget}
-                    onChange={(e) => setBudget(e.target.value)}
-                    className="w-full bg-white dark:bg-[#1E1E1C] border border-[#111111]/20 dark:border-white/20 px-3 py-2.5 text-xs font-mono text-[#111111] dark:text-[#F5F4F0] focus:outline-none focus:border-[#C8FF00]"
-                  >
-                    <option value="$3k – $6k">$3k – $6k</option>
-                    <option value="$6k – $15k">$6k – $15k</option>
-                    <option value="$15k – $35k">$15k – $35k</option>
-                    <option value="$35k+ / Retainer">$35k+ / Retainer</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Contact Credentials */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-mono uppercase tracking-widest text-[#8A8A84] dark:text-[#888] mb-2">
-                    YOUR NAME *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Elena Rostova"
-                    className="w-full bg-white dark:bg-[#1E1E1C] border border-[#111111]/20 dark:border-white/20 px-3.5 py-2.5 text-xs text-[#111111] dark:text-[#F5F4F0] placeholder:text-[#8A8A84] dark:placeholder:text-[#666] focus:outline-none focus:border-[#C8FF00]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-mono uppercase tracking-widest text-[#8A8A84] dark:text-[#888] mb-2">
-                    WORK EMAIL *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="elena@studio.com"
-                    className="w-full bg-white dark:bg-[#1E1E1C] border border-[#111111]/20 dark:border-white/20 px-3.5 py-2.5 text-xs text-[#111111] dark:text-[#F5F4F0] placeholder:text-[#8A8A84] dark:placeholder:text-[#666] focus:outline-none focus:border-[#C8FF00]"
-                  />
-                </div>
-              </div>
-
-              {/* Brief Description */}
-              <div>
-                <label className="block text-xs font-mono uppercase tracking-widest text-[#8A8A84] dark:text-[#888] mb-2">
-                  PROJECT SCOPE OR CHALLENGE *
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  value={brief}
-                  onChange={(e) => setBrief(e.target.value)}
-                  placeholder="Tell me about your brand, current challenges, and what you aim to achieve..."
-                  className="w-full bg-white dark:bg-[#1E1E1C] border border-[#111111]/20 dark:border-white/20 p-3.5 text-xs text-[#111111] dark:text-[#F5F4F0] placeholder:text-[#8A8A84] dark:placeholder:text-[#666] focus:outline-none focus:border-[#C8FF00] resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-4 bg-[#111111] dark:bg-[#C8FF00] text-[#F5F4F0] dark:text-[#111111] font-mono text-xs font-bold uppercase tracking-widest hover:bg-[#C8FF00] hover:text-[#111111] dark:hover:bg-white transition-colors duration-200 mt-2 shadow-lg"
-                data-cursor="arrow"
-              >
-                SUBMIT INQUIRY BRIEF →
-              </button>
-            </form>
-          )}
-
-          {/* Availability note */}
-          <div className="pt-4 border-t border-[#111111]/10 dark:border-white/10 flex items-center justify-between text-[11px] font-mono text-[#8A8A84] dark:text-[#888]">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#C8FF00]" />
-              <span className="text-[#111111] dark:text-[#F5F4F0]">OPEN FOR SELECT COMMISSIONS</span>
-            </div>
-            <span>PUNE, INDIA</span>
-          </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
+          <a href={`mailto:${SITE.email}`} className="font-semibold underline decoration-line underline-offset-4 hover:decoration-ink">
+            {SITE.email}
+          </a>
+          <button type="button" onClick={copy} className="text-sm text-muted underline underline-offset-4 hover:text-ink">
+            <span aria-live="polite">{copied ? 'Copied' : 'Copy address'}</span>
+          </button>
         </div>
+
+        {sent ? (
+          <div className="border-t border-line pt-8">
+            <p className="text-xl font-semibold">Your email is ready to send.</p>
+            <p className="mt-2 max-w-md text-muted">
+              Your mail app should have opened with everything filled in. If it didn’t, write to {SITE.email} and I’ll get it either way.
+            </p>
+            <button type="button" onClick={() => setSent(false)} className="pill mt-6">
+              Back to the form
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="flex flex-col gap-7 border-t border-line pt-8">
+            <fieldset>
+              <legend className="text-sm font-semibold">What do you need?</legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SERVICES.map(({ name: s }) => (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={needs.includes(s)}
+                    onClick={() => setNeeds((n) => (n.includes(s) ? n.filter((x) => x !== s) : [...n, s]))}
+                    className="pill"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <label className="text-sm font-semibold">
+              About the project
+              <textarea required rows={4} value={brief} onChange={(e) => setBrief(e.target.value)} placeholder="What it is, who it’s for, and anything you already have" className={`${field} resize-y font-normal`} />
+            </label>
+            <div className="grid gap-7 sm:grid-cols-2">
+              <label className="text-sm font-semibold">
+                When
+                <select value={when} onChange={(e) => setWhen(e.target.value)} className={`${field} font-normal`}>
+                  {WHEN.map((w) => (
+                    <option key={w}>{w}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-sm font-semibold">
+                Budget <span className="font-normal text-muted">(optional)</span>
+                <input type="text" value={budget} onChange={(e) => setBudget(e.target.value)} className={`${field} font-normal`} />
+              </label>
+            </div>
+            <label className="text-sm font-semibold">
+              Your name
+              <input type="text" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={`${field} font-normal`} />
+            </label>
+            <button type="submit" className="btn w-full sm:w-auto sm:self-start">
+              Open in my mail app
+            </button>
+          </form>
+        )}
       </div>
-    </div>
+    </dialog>
   );
 };
