@@ -358,21 +358,21 @@ export const PROJECTS: Project[] = [
     id: 'tellerra-agri',
     title: 'Tellerra Agri',
     kind: 'Branding',
-    discipline: 'Brand guidelines',
+    discipline: 'Brand identity',
     client: 'Tellerra Agri Pvt. Ltd.',
     year: '2026',
-    did: ['Brand guidelines', 'Icons and layouts', 'Stationery, packaging and workwear', 'Brand film'],
-    intro: 'A 66-page brand book and a film for a company that sells seeds, plants and farm supplies, in English and Marathi.',
+    did: ['Logo', 'Brand guidelines', 'Icons and layouts', 'Stationery, packaging and workwear', 'Brand film'],
+    intro: 'A logo, a 66-page brand book and a film for a company that sells seeds, plants and farm supplies, in English and Marathi.',
     summary:
-      'Brand guidelines and a brand film for Tellerra Agri: logo rules in English and Marathi, eight colours, icons, packaging and workwear, by Tumul Thakur.',
-    seoTitle: 'Tellerra Agri brand guidelines and film | Tumul Thakur, brand designer in Pune',
+      'Logo, brand guidelines and a brand film for Tellerra Agri: rules in English and Marathi, eight colours, icons, packaging and workwear, by Tumul Thakur.',
+    seoTitle: 'Tellerra Agri logo and brand identity | Tumul Thakur, brand designer in Pune',
     cover: '/covers/tellerra-agri.jpg',
     coverAlt: 'Tellerra Agri business cards, one side in English and one in Marathi',
     hero: { k: 'tellerra/card', alt: 'Tellerra Agri business cards in dark green, one side in English and one in Marathi' },
     card: { k: 'tellerra/shirt', alt: 'Farm worker in a dark green shirt with the Tellerra tree symbol on the back' },
     brief: [
       'Tellerra sells seeds, crop solutions, nursery supplies and other things farmers need. The name joins Tellus, the Roman goddess of the Earth, and Terra, which means earth.',
-      'The brand has to work on a seed bag, a shirt in a field and a slide in a boardroom, and it has to work in two languages. So the job was a book of rules that printers, distributors and new staff can follow without asking.',
+      'The brand has to work on a seed bag, a shirt in a field and a slide in a boardroom, and it has to work in two languages. So the job was a logo that holds up on all of them, and a book of rules that printers, distributors and new staff can follow without asking.',
     ],
     chapters: [
       {
@@ -437,7 +437,7 @@ export const PROJECTS: Project[] = [
       { name: 'Cream', hex: '#FCF7EF', use: 'Background' },
     ],
     type: 'General Sans for English and Khand for Marathi. Both are plain and sturdy, so a page with two languages still looks like one brand.',
-    result: 'One 66-page book and one film that everyone who works with Tellerra can use.',
+    result: 'A logo, a 66-page book and a film that everyone who works with Tellerra can use.',
   },
   {
     id: 'mi-cocina-calendar',
